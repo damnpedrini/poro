@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Poró — Compras inteligentes sem sair de casa</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --green: #2ECC71;
+    --green-dark: #27a85e;
+    --green-light: #e8f9f0;
+    --green-mid: #c3f0d8;
+    --text: #1a1a1a;
+    --text-muted: #666;
+    --bg: #f7f9f7;
+    --white: #ffffff;
+    --border: #e0ede6;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 2px 16px rgba(46,204,113,0.10);
+  }
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--white);
+    border-bottom: 1.5px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--green);
+    text-decoration: none;
+  }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: var(--green);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo-icon svg { width: 22px; height: 22px; fill: white; }
+  .cart-btn {
+    background: var(--green);
+    color: white;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 24px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.2s;
+    position: relative;
+  }
+  .cart-btn:hover { background: var(--green-dark); }
+  .cart-badge {
+    background: white;
+    color: var(--green);
+    border-radius: 50%;
+    width: 20px; height: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* SCREENS */
+  .screen { display: none; padding: 2rem; max-width: 520px; margin: 0 auto; }
+  .screen.active { display: block; }
+
+  /* HOME */
+  .hero {
+    background: linear-gradient(135deg, var(--green) 0%, #22b562 100%);
+    border-radius: var(--radius);
+    padding: 2.5rem 2rem;
+    color: white;
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  .hero h1 { font-size: 1.8rem; font-weight: 800; line-height: 1.25; margin-bottom: 0.5rem; }
+  .hero p { font-size: 0.95rem; opacity: 0.85; margin-bottom: 1.5rem; }
+  .hero-btns { display: flex; flex-direction: column; gap: 10px; }
+  .btn-primary {
+    background: white;
+    color: var(--green);
+    border: none;
+    padding: 14px 24px;
+    border-radius: 12px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+  .btn-outline {
+    background: transparent;
+    color: white;
+    border: 2px solid rgba(255,255,255,0.6);
+    padding: 13px 24px;
+    border-radius: 12px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-outline:hover { border-color: white; background: rgba(255,255,255,0.1); }
+  .features {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 2rem;
+  }
+  .feat-card {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+    text-align: center;
+  }
+  .feat-icon {
+    width: 40px; height: 40px;
+    background: var(--green-light);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 8px;
+    font-size: 1.1rem;
+  }
+  .feat-card h3 { font-size: 0.8rem; font-weight: 700; color: var(--green-dark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .feat-card p { font-size: 0.78rem; color: var(--text-muted); line-height: 1.4; }
+
+  /* CALCULADORA */
+  .page-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+  .back-btn {
+    background: none; border: none; cursor: pointer;
+    color: var(--green); font-size: 1.3rem; padding: 4px;
+    display: flex; align-items: center;
+  }
+  .page-title { font-size: 1.2rem; font-weight: 700; color: var(--green); }
+  .card {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .field-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+  .number-input {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 1.2rem;
+  }
+  .num-btn {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--green-light);
+    border: 2px solid var(--green-mid);
+    color: var(--green-dark);
+    font-size: 1.2rem; font-weight: 700;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .num-btn:hover { background: var(--green-mid); }
+  .num-val {
+    font-size: 1.4rem; font-weight: 700;
+    color: var(--text);
+    min-width: 32px; text-align: center;
+  }
+  .text-input {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.95rem;
+    color: var(--text);
+    outline: none;
+    transition: border 0.2s;
+    margin-bottom: 1.2rem;
+  }
+  .text-input:focus { border-color: var(--green); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1.2rem; }
+  .chip {
+    padding: 6px 16px;
+    border-radius: 20px;
+    border: 2px solid var(--border);
+    background: var(--white);
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--text-muted);
+  }
+  .chip.active {
+    border-color: var(--green);
+    background: var(--green-light);
+    color: var(--green-dark);
+  }
+  .chip:hover { border-color: var(--green-mid); }
+  .btn-green {
+    width: 100%;
+    background: var(--green);
+    color: white;
+    border: none;
+    padding: 15px;
+    border-radius: 12px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-green:hover { background: var(--green-dark); transform: translateY(-1px); }
+
+  /* RESULTADO */
+  .resultado-header {
+    background: var(--green-light);
+    border: 1.5px solid var(--green-mid);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+    color: var(--green-dark);
+    font-weight: 600;
+  }
+  .item-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .item-row:last-child { border-bottom: none; }
+  .item-emoji { font-size: 1.3rem; width: 32px; text-align: center; }
+  .item-info { flex: 1; }
+  .item-qty { font-size: 0.82rem; color: var(--text-muted); }
+  .item-name { font-size: 0.95rem; font-weight: 600; color: var(--text); }
+  .item-price { font-size: 0.9rem; font-weight: 700; color: var(--green-dark); }
+  .sugestoes { margin-top: 1rem; }
+  .sug-label { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .sug-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sug-chip {
+    padding: 5px 12px;
+    background: var(--green-light);
+    border-radius: 20px;
+    font-size: 0.78rem;
+    color: var(--green-dark);
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid var(--green-mid);
+    transition: all 0.15s;
+  }
+  .sug-chip:hover { background: var(--green-mid); }
+
+  /* CARRINHO */
+  .cart-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .cart-item:last-child { border-bottom: none; }
+  .cart-emoji { font-size: 1.4rem; width: 36px; text-align: center; }
+  .cart-info { flex: 1; }
+  .cart-item-name { font-size: 0.9rem; font-weight: 600; }
+  .cart-item-price { font-size: 0.85rem; color: var(--green-dark); font-weight: 700; }
+  .qty-ctrl { display: flex; align-items: center; gap: 8px; }
+  .qty-btn {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--green-light);
+    border: 1.5px solid var(--green-mid);
+    color: var(--green-dark);
+    font-size: 1rem; font-weight: 700;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    line-height: 1;
+  }
+  .qty-num { font-size: 0.9rem; font-weight: 700; min-width: 20px; text-align: center; }
+  .total-bar {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 1rem;
+  }
+  .total-label { font-size: 0.85rem; color: var(--text-muted); font-weight: 500; }
+  .total-value { font-size: 1.2rem; font-weight: 800; color: var(--green-dark); }
+  .btn-checkout {
+    width: 100%;
+    background: var(--green);
+    color: white;
+    border: none;
+    padding: 15px;
+    border-radius: 12px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 1rem;
+    transition: all 0.2s;
+  }
+  .btn-checkout:hover { background: var(--green-dark); }
+
+  /* FINALIZACAO */
+  .form-group { margin-bottom: 1.2rem; }
+  .form-label { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; display: block; }
+  .form-input {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.95rem;
+    color: var(--text);
+    outline: none;
+    transition: border 0.2s;
+    background: var(--white);
+  }
+  .form-input:focus { border-color: var(--green); }
+  .payment-opts { display: flex; gap: 10px; }
+  .pay-opt {
+    flex: 1; padding: 12px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: center;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: var(--white);
+    transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .pay-opt.active {
+    border-color: var(--green);
+    background: var(--green-light);
+    color: var(--green-dark);
+  }
+
+  /* CONFIRMACAO */
+  .confirm-center {
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center; padding: 2rem 0;
+  }
+  .confirm-icon {
+    width: 80px; height: 80px;
+    background: var(--green-light);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 1.5rem;
+    border: 3px solid var(--green-mid);
+  }
+  .confirm-icon svg { width: 40px; height: 40px; }
+  .confirm-title { font-size: 1.5rem; font-weight: 800; color: var(--green-dark); margin-bottom: 0.5rem; }
+  .confirm-sub { font-size: 0.95rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+  .delivery-pill {
+    background: var(--green);
+    color: white;
+    padding: 10px 24px;
+    border-radius: 24px;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+  }
+  .confirm-details {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    width: 100%; text-align: left;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .detail-row {
+    display: flex; justify-content: space-between;
+    padding: 6px 0;
+    font-size: 0.88rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-key { color: var(--text-muted); }
+  .detail-val { font-weight: 600; color: var(--text); }
+
+  /* NAV */
+  nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--white);
+    border-top: 1.5px solid var(--border);
+    display: flex;
+    z-index: 100;
+  }
+  .nav-item {
+    flex: 1; padding: 12px 8px 10px;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    cursor: pointer;
+    border: none; background: none;
+    font-family: 'Poppins', sans-serif;
+    color: var(--text-muted);
+    font-size: 0.65rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    transition: color 0.15s;
+  }
+  .nav-item.active { color: var(--green); }
+  .nav-item svg { width: 22px; height: 22px; }
+  .pb { padding-bottom: 80px; }
+
+  /* LOADER */
+  .loader {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 3rem 0;
+    gap: 1rem;
+  }
+  .spinner {
+    width: 40px; height: 40px;
+    border: 3px solid var(--green-mid);
+    border-top-color: var(--green);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loader-txt { color: var(--text-muted); font-size: 0.9rem; font-weight: 500; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
+    background: var(--text); color: white;
+    padding: 10px 20px; border-radius: 24px;
+    font-size: 0.85rem; font-weight: 600;
+    opacity: 0; transition: opacity 0.3s;
+    pointer-events: none; z-index: 999;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  @media (max-width: 600px) {
+    .screen { padding: 1.2rem; }
+    header { padding: 0 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="#" class="logo" onclick="goHome()">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2 C10 2 8 4 8 7 L8 11 C6 12 5 14 5 17 L5 21 L19 21 L19 17 C19 14 18 12 16 11 L16 7 C16 4 14 2 12 2 Z M10 6 C10 4.9 10.9 4 12 4 C13.1 4 14 4.9 14 6 L14 10 C13.4 9.9 12.7 9.8 12 9.8 C11.3 9.8 10.6 9.9 10 10 Z"/>
+      </svg>
+    </div>
+    Poró
+  </a>
+  <button class="cart-btn" onclick="goToScreen('carrinho')">
+    🛒 Carrinho
+    <span class="cart-badge" id="cartBadge">0</span>
+  </button>
+</header>
+
+<!-- SCREENS -->
+<div id="screen-home" class="screen active pb">
+  <div class="hero">
+    <h1>Compras inteligentes sem sair de casa</h1>
+    <p>Calcule sua lista, monte o carrinho e receba em casa</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="goToScreen('calculadora')">🧮 Usar calculadora</button>
+      <button class="btn-outline" onclick="goToScreen('carrinho')">🛒 Ver carrinho</button>
+    </div>
+  </div>
+  <div class="features">
+    <div class="feat-card">
+      <div class="feat-icon">⚡</div>
+      <h3>Rápido</h3>
+      <p>Monte sua compra em segundos</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🧠</div>
+      <h3>Inteligente</h3>
+      <p>Calculamos a quantidade ideal para você</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🏠</div>
+      <h3>Prático</h3>
+      <p>Seu mercado entrega tudo em casa</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">💚</div>
+      <h3>Confiável</h3>
+      <p>Produtos de qualidade do seu mercado</p>
+    </div>
+  </div>
+</div>
+
+<div id="screen-calculadora" class="screen pb">
+  <div class="page-header">
+    <button class="back-btn" onclick="goHome()">←</button>
+    <div class="page-title">Calculadora</div>
+  </div>
+  <div class="card">
+    <div class="field-label">Número de pessoas</div>
+    <div class="number-input">
+      <button class="num-btn" onclick="changeNum(-1)">−</button>
+      <span class="num-val" id="numPessoas">6</span>
+      <button class="num-btn" onclick="changeNum(1)">+</button>
+    </div>
+
+    <div class="field-label">Orçamento máximo</div>
+    <input type="text" class="text-input" id="orcamento" value="R$ 200,00" onfocus="this.select()">
+
+    <div class="field-label">Modo</div>
+    <div class="chips" id="modoChips">
+      <button class="chip active" onclick="selectChip(this,'modoChips')">Econômico</button>
+      <button class="chip" onclick="selectChip(this,'modoChips')">Normal</button>
+      <button class="chip" onclick="selectChip(this,'modoChips')">Premium</button>
+    </div>
+
+    <div class="field-label">Tipo de compra</div>
+    <div class="chips" id="tipoChips">
+      <button class="chip active" onclick="selectChip(this,'tipoChips')">Churrasco</button>
+      <button class="chip" onclick="selectChip(this,'tipoChips')">Casa</button>
+      <button class="chip" onclick="selectChip(this,'tipoChips')">Padaria</button>
+      <button class="chip" onclick="selectChip(this,'tipoChips')">Bebidas</button>
+    </div>
+
+    <button class="btn-green" onclick="calcular()">Calcular compra</button>
+  </div>
+</div>
+
+<div id="screen-resultado" class="screen pb">
+  <div class="page-header">
+    <button class="back-btn" onclick="goToScreen('calculadora')">←</button>
+    <div class="page-title">Resultado</div>
+  </div>
+  <div id="resultadoContent"></div>
+</div>
+
+<div id="screen-carrinho" class="screen pb">
+  <div class="page-header">
+    <button class="back-btn" onclick="goHome()">←</button>
+    <div class="page-title">Carrinho</div>
+    <button onclick="clearCart()" style="margin-left:auto;background:none;border:none;cursor:pointer;color:#e74c3c;font-size:1rem;">🗑</button>
+  </div>
+  <div id="cartContent"></div>
+</div>
+
+<div id="screen-finalizacao" class="screen pb">
+  <div class="page-header">
+    <button class="back-btn" onclick="goToScreen('carrinho')">←</button>
+    <div class="page-title">Finalização</div>
+  </div>
+  <div class="card">
+    <div class="form-group">
+      <label class="form-label">Nome</label>
+      <input type="text" class="form-input" id="nomeCliente" placeholder="Seu nome completo">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Telefone</label>
+      <input type="tel" class="form-input" id="telefoneCliente" placeholder="(41) 99999-9999">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Endereço</label>
+      <input type="text" class="form-input" id="enderecoCliente" placeholder="Rua, número, bairro">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Forma de pagamento</label>
+      <div class="payment-opts">
+        <button class="pay-opt active" id="payPix" onclick="selectPay('pix')">📱 PIX</button>
+        <button class="pay-opt" id="payCartao" onclick="selectPay('cartao')">💳 Cartão</button>
+      </div>
+    </div>
+    <button class="btn-green" onclick="enviarPedido()">Enviar pedido →</button>
+  </div>
+</div>
+
+<div id="screen-confirmacao" class="screen pb">
+  <div class="confirm-center">
+    <div class="confirm-icon">
+      <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="20" cy="20" r="18" stroke="#2ECC71" stroke-width="2.5"/>
+        <path d="M12 20 L18 26 L28 14" stroke="#2ECC71" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="confirm-title">Pedido enviado!</div>
+    <div class="confirm-sub">Seu mercado já está preparando tudo.</div>
+    <div class="delivery-pill">🛵 Entrega estimada: 45 min</div>
+    <div class="confirm-details" id="confirmDetails"></div>
+    <button class="btn-green" onclick="novoPedido()">Fazer novo pedido</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <button class="nav-item active" id="nav-home" onclick="goHome()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+      <polyline points="9 22 9 12 15 12 15 22"/>
+    </svg>
+    Home
+  </button>
+  <button class="nav-item" id="nav-calculadora" onclick="goToScreen('calculadora')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="4" y="2" width="16" height="20" rx="2"/>
+      <line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/>
+      <line x1="8" y1="14" x2="12" y2="14"/>
+    </svg>
+    Calcular
+  </button>
+  <button class="nav-item" id="nav-carrinho" onclick="goToScreen('carrinho')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+      <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+    </svg>
+    Carrinho
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PRODUTOS = {
+  churrasco: [
+    {emoji:"🥩", name:"Carne bovina", unit:"kg", basePerPerson:0.4, pricePerUnit:33.29},
+    {emoji:"🌭", name:"Linguiça toscana", unit:"g", basePerPerson:100, pricePerUnit:0.031},
+    {emoji:"🧄", name:"Pão de alho", unit:"un", basePerPerson:1, pricePerUnit:3.99},
+    {emoji:"🍺", name:"Cerveja lata", unit:"un", basePerPerson:3, pricePerUnit:4.99},
+    {emoji:"🥤", name:"Refrigerante 2L", unit:"un", basePerPerson:0.33, pricePerUnit:7.99},
+    {emoji:"🍖", name:"Costelinha suína", unit:"kg", basePerPerson:0.2, pricePerUnit:28.90},
+  ],
+  casa: [
+    {emoji:"🍚", name:"Arroz 5kg", unit:"pct", basePerPerson:0.2, pricePerUnit:24.90},
+    {emoji:"🫘", name:"Feijão 1kg", unit:"pct", basePerPerson:0.25, pricePerUnit:8.90},
+    {emoji:"🧴", name:"Óleo de soja", unit:"un", basePerPerson:0.15, pricePerUnit:6.99},
+    {emoji:"🧀", name:"Queijo mussarela", unit:"kg", basePerPerson:0.15, pricePerUnit:45.90},
+    {emoji:"🥛", name:"Leite integral", unit:"L", basePerPerson:0.5, pricePerUnit:4.99},
+    {emoji:"🍅", name:"Tomate", unit:"kg", basePerPerson:0.3, pricePerUnit:6.90},
+  ],
+  padaria: [
+    {emoji:"🍞", name:"Pão francês", unit:"kg", basePerPerson:0.15, pricePerUnit:12.90},
+    {emoji:"🧈", name:"Manteiga 200g", unit:"pct", basePerPerson:0.2, pricePerUnit:9.90},
+    {emoji:"☕", name:"Café moído 500g", unit:"pct", basePerPerson:0.15, pricePerUnit:14.90},
+    {emoji:"🥚", name:"Ovos (dúzia)", unit:"dz", basePerPerson:0.3, pricePerUnit:11.90},
+    {emoji:"🍰", name:"Bolo simples", unit:"un", basePerPerson:0.1, pricePerUnit:28.90},
+    {emoji:"🥐", name:"Croissant", unit:"un", basePerPerson:1, pricePerUnit:3.50},
+  ],
+  bebidas: [
+    {emoji:"🍺", name:"Cerveja lata 350ml", unit:"un", basePerPerson:3, pricePerUnit:3.99},
+    {emoji:"🍷", name:"Vinho tinto 750ml", unit:"un", basePerPerson:0.3, pricePerUnit:32.90},
+    {emoji:"🥤", name:"Refrigerante 2L", unit:"un", basePerPerson:0.5, pricePerUnit:7.99},
+    {emoji:"💧", name:"Água mineral", unit:"un", basePerPerson:1.5, pricePerUnit:2.50},
+    {emoji:"🧃", name:"Suco de uva", unit:"L", basePerPerson:0.3, pricePerUnit:11.90},
+    {emoji:"🍹", name:"Energético 473ml", unit:"un", basePerPerson:0.5, pricePerUnit:7.99},
+  ]
+};
+
+const SUGESTOES = {
+  churrasco: ["+ Coração de galinha", "+ Farofa pronta", "+ Carvão", "+ Gelo", "+ Sal grosso"],
+  casa: ["+ Macarrão", "+ Molho de tomate", "+ Frango", "+ Tempero", "+ Papel higiênico"],
+  padaria: ["+ Achocolatado", "+ Presunto fatiado", "+ Margarina", "+ Biscoito"],
+  bebidas: ["+ Gelo", "+ Copo descartável", "+ Petiscos", "+ Limão"]
+};
+
+let numPessoas = 6;
+let cart = {};
+let currentResultItems = [];
+let selectedModo = 'Econômico';
+let selectedTipo = 'Churrasco';
+let selectedPay = 'pix';
+
+function goHome() {
+  goToScreen('home');
+}
+
+function goToScreen(screen) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + screen).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const navBtn = document.getElementById('nav-' + screen);
+  if (navBtn) navBtn.classList.add('active');
+  if (screen === 'carrinho') renderCart();
+  window.scrollTo(0,0);
+}
+
+function changeNum(d) {
+  numPessoas = Math.max(1, Math.min(20, numPessoas + d));
+  document.getElementById('numPessoas').textContent = numPessoas;
+}
+
+function selectChip(el, groupId) {
+  document.querySelectorAll('#' + groupId + ' .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  if (groupId === 'modoChips') selectedModo = el.textContent;
+  if (groupId === 'tipoChips') selectedTipo = el.textContent;
+}
+
+function calcular() {
+  goToScreen('resultado');
+  const tipo = selectedTipo.toLowerCase();
+  const modo = selectedModo;
+  const multiplier = modo === 'Econômico' ? 0.8 : modo === 'Premium' ? 1.3 : 1.0;
+  const products = PRODUTOS[tipo] || PRODUTOS.churrasco;
+  const orcStr = document.getElementById('orcamento').value.replace(/[^0-9,]/g,'').replace(',','.');
+  const orcamento = parseFloat(orcStr) || 200;
+
+  currentResultItems = products.map(p => {
+    let qty = Math.ceil(p.basePerPerson * numPessoas * multiplier);
+    if (p.unit === 'g') qty = Math.ceil(qty / 100) * 100;
+    const price = qty * p.pricePerUnit;
+    return { ...p, qty, price };
+  });
+
+  const total = currentResultItems.reduce((s, i) => s + i.price, 0);
+
+  let html = `
+    <div class="resultado-header">
+      Para <strong>${numPessoas} pessoa${numPessoas > 1 ? 's' : ''}</strong> sugerimos (modo ${modo}):
+    </div>
+    <div class="card">
+  `;
+  currentResultItems.forEach(item => {
+    const qtyDisplay = item.unit === 'g' ? (item.qty >= 1000 ? (item.qty/1000).toFixed(1)+'kg' : item.qty+'g') : item.qty + ' ' + (item.unit !== 'un' ? item.unit : '');
+    html += `
+      <div class="item-row">
+        <div class="item-emoji">${item.emoji}</div>
+        <div class="item-info">
+          <div class="item-qty">${qtyDisplay}</div>
+          <div class="item-name">${item.name}</div>
+        </div>
+        <div class="item-price">R$ ${item.price.toFixed(2).replace('.',',')}</div>
+      </div>
+    `;
+  });
+  html += `
+    <div style="margin-top:12px;padding-top:12px;border-top:2px solid var(--green-mid);display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-weight:600;color:var(--text-muted);font-size:0.88rem;">Total estimado</span>
+      <span style="font-size:1.15rem;font-weight:800;color:var(--green-dark);">R$ ${total.toFixed(2).replace('.',',')}</span>
+    </div>
+  `;
+  if (orcamento < total) {
+    html += `<div style="margin-top:8px;background:#fff5f5;border:1px solid #fcc;border-radius:8px;padding:8px 12px;font-size:0.8rem;color:#c0392b;">⚠️ Total acima do orçamento. Considere o modo Econômico.</div>`;
+  }
+
+  const sugs = SUGESTOES[tipo] || [];
+  if (sugs.length) {
+    html += `<div class="sugestoes"><div class="sug-label">Sugestões para você</div><div class="sug-chips">`;
+    sugs.forEach(s => {
+      html += `<button class="sug-chip" onclick="showToast('${s} adicionado!')">${s}</button>`;
+    });
+    html += `</div></div>`;
+  }
+  html += `</div>`;
+  html += `<button class="btn-green" onclick="addAllToCart()">Adicionar ao carrinho</button>`;
+  document.getElementById('resultadoContent').innerHTML = html;
+}
+
+function addAllToCart() {
+  currentResultItems.forEach(item => {
+    const key = item.name;
+    if (cart[key]) {
+      cart[key].qty += item.qty;
+      cart[key].price = cart[key].qty * item.pricePerUnit;
+    } else {
+      cart[key] = { ...item };
+    }
+  });
+  updateCartBadge();
+  showToast('Itens adicionados ao carrinho!');
+  setTimeout(() => goToScreen('carrinho'), 800);
+}
+
+function updateCartBadge() {
+  const count = Object.keys(cart).length;
+  document.getElementById('cartBadge').textContent = count;
+}
+
+function renderCart() {
+  const keys = Object.keys(cart);
+  const el = document.getElementById('cartContent');
+  if (!keys.length) {
+    el.innerHTML = `
+      <div style="text-align:center;padding:3rem 0;color:var(--text-muted);">
+        <div style="font-size:3rem;margin-bottom:1rem;">🛒</div>
+        <div style="font-size:1rem;font-weight:600;">Carrinho vazio</div>
+        <div style="font-size:0.85rem;margin-top:4px;">Use a calculadora para montar sua compra</div>
+        <button class="btn-green" style="margin-top:1.5rem;width:auto;padding:12px 24px;" onclick="goToScreen('calculadora')">Ir para calculadora</button>
+      </div>`;
+    return;
+  }
+  let total = 0;
+  let html = '<div class="card">';
+  keys.forEach(key => {
+    const item = cart[key];
+    total += item.price;
+    const qtyDisplay = item.unit === 'g' ? (item.qty >= 1000 ? (item.qty/1000).toFixed(1)+'kg' : item.qty+'g') : item.qty + ' ' + (item.unit !== 'un' ? item.unit : '');
+    html += `
+      <div class="cart-item">
+        <div class="cart-emoji">${item.emoji}</div>
+        <div class="cart-info">
+          <div class="cart-item-name">${item.name}</div>
+          <div class="cart-item-price">R$ ${item.price.toFixed(2).replace('.',',')}</div>
+        </div>
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="changeCartQty('${key}',-1)">−</button>
+          <span class="qty-num">${item.qty > 99 ? item.qty : item.qty}</span>
+          <button class="qty-btn" onclick="changeCartQty('${key}',1)">+</button>
+        </div>
+      </div>`;
+  });
+  html += '</div>';
+  html += `
+    <div class="total-bar">
+      <span class="total-label">Total</span>
+      <span class="total-value">R$ ${total.toFixed(2).replace('.',',')}</span>
+    </div>
+    <button class="btn-checkout" onclick="goToScreen('finalizacao')">Finalizar compra — R$ ${total.toFixed(2).replace('.',',')}</button>`;
+  el.innerHTML = html;
+}
+
+function changeCartQty(key, delta) {
+  if (!cart[key]) return;
+  const item = cart[key];
+  const step = item.unit === 'g' ? 100 : 1;
+  item.qty = Math.max(0, item.qty + delta * step);
+  if (item.qty <= 0) {
+    delete cart[key];
+  } else {
+    item.price = item.qty * item.pricePerUnit;
+  }
+  updateCartBadge();
+  renderCart();
+}
+
+function clearCart() {
+  if (!Object.keys(cart).length) return;
+  cart = {};
+  updateCartBadge();
+  renderCart();
+  showToast('Carrinho limpo');
+}
+
+function selectPay(pay) {
+  selectedPay = pay;
+  document.getElementById('payPix').classList.toggle('active', pay === 'pix');
+  document.getElementById('payCartao').classList.toggle('active', pay === 'cartao');
+}
+
+function enviarPedido() {
+  const nome = document.getElementById('nomeCliente').value.trim();
+  const tel = document.getElementById('telefoneCliente').value.trim();
+  const end = document.getElementById('enderecoCliente').value.trim();
+  if (!nome || !tel || !end) {
+    showToast('Preencha todos os campos!'); return;
+  }
+  const total = Object.values(cart).reduce((s, i) => s + i.price, 0);
+  const itens = Object.keys(cart).length;
+  document.getElementById('confirmDetails').innerHTML = `
+    <div class="detail-row"><span class="detail-key">Nome</span><span class="detail-val">${nome}</span></div>
+    <div class="detail-row"><span class="detail-key">Endereço</span><span class="detail-val">${end}</span></div>
+    <div class="detail-row"><span class="detail-key">Pagamento</span><span class="detail-val">${selectedPay === 'pix' ? '📱 PIX' : '💳 Cartão'}</span></div>
+    <div class="detail-row"><span class="detail-key">Itens</span><span class="detail-val">${itens} produto${itens > 1 ? 's' : ''}</span></div>
+    <div class="detail-row"><span class="detail-key">Total</span><span class="detail-val" style="color:var(--green-dark);">R$ ${total.toFixed(2).replace('.',',')}</span></div>
+  `;
+  goToScreen('confirmacao');
+}
+
+function novoPedido() {
+  cart = {};
+  updateCartBadge();
+  document.getElementById('nomeCliente').value = '';
+  document.getElementById('telefoneCliente').value = '';
+  document.getElementById('enderecoCliente').value = '';
+  goHome();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+</script>
+</body>
+</html>
