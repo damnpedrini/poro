@@ -5,15 +5,17 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { formatBRL, formatPhone } from '@poro/core';
 import { Button, Card, colors, Field, fonts, Label, radius, Screen, type IconName } from '@poro/ui';
 import { Ionicons } from '@expo/vector-icons';
+import { useAuth } from '@/store/auth';
 import { useCart } from '@/store/cart';
 
 type Pay = 'pix' | 'cartao';
 
 export default function Finalizacao() {
   const { lines, count, total, clear } = useCart();
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [address, setAddress] = useState('');
+  const { user } = useAuth();
+  const [name, setName] = useState(user?.name ?? '');
+  const [phone, setPhone] = useState(user?.phone ?? '');
+  const [address, setAddress] = useState(user?.address ?? '');
   const [pay, setPay] = useState<Pay>('pix');
   const [submitted, setSubmitted] = useState(false);
 

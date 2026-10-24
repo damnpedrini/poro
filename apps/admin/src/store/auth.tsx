@@ -1,11 +1,11 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import type { StaffSession } from '@poro/core';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { authRepo } from '@/data';
 
-type Session = { email: string; storeName: string };
-
 type AuthContextValue = {
-  session: Session | null;
+  session: StaffSession | null;
+  loading: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
 };
@@ -13,10 +13,19 @@ type AuthContextValue = {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null);
+  const [session, setSession] = useState<StaffSession | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    authRepo
+      .restore()
+      .then(setSession)
+      .catch(() => setSession(null))
+      .finally(() => setLoading(false));
+  }, []);
 
   const signIn = useCallback(async (email: string, password: string) => {
-    setSession(await authRepo.signIn(email.trim(), password));
+    setSession(await authRepo.signIn(email, password));
   }, []);
 
   const signOut = useCallback(async () => {
@@ -24,7 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(null);
   }, []);
 
-  const value = useMemo(() => ({ session, signIn, signOut }), [session, signIn, signOut]);
+  const value = useMemo(() => ({ session, loading, signIn, signOut }), [session, loading, signIn, signOut]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

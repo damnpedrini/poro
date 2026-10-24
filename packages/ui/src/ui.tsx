@@ -110,13 +110,26 @@ export function RoundButton({ label, onPress, size = 36, a11y }: { label: string
   );
 }
 
-export function Field(props: TextInputProps & { label: string }) {
-  const { label, style, ...rest } = props;
+export function Field(props: TextInputProps & { label: string; error?: string }) {
+  const { label, error, style, ...rest } = props;
   return (
     <View style={{ marginBottom: 16 }}>
       <Label>{label}</Label>
-      <TextInput placeholderTextColor="#aaa" style={[styles.input, style]} {...rest} />
+      <TextInput
+        placeholderTextColor="#aaa"
+        style={[styles.input, !!error && { borderColor: colors.danger }, style]}
+        {...rest}
+      />
+      {error ? <Text style={styles.fieldError}>{error}</Text> : null}
     </View>
+  );
+}
+
+export function TextLink({ title, onPress }: { title: string; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="link" onPress={onPress} hitSlop={8}>
+      <Text style={styles.link}>{title}</Text>
+    </Pressable>
   );
 }
 
@@ -165,6 +178,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   roundText: { fontFamily: fonts.bold, color: colors.greenDark, lineHeight: undefined },
+  fieldError: { fontFamily: fonts.regular, fontSize: 12, color: colors.danger, marginTop: 4 },
+  link: { fontFamily: fonts.semibold, fontSize: 14, color: colors.greenDark, textDecorationLine: 'underline' },
   input: {
     borderWidth: 1.5,
     borderColor: colors.border,

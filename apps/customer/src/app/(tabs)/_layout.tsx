@@ -31,6 +31,7 @@ export default function TabsLayout() {
         name="carrinho"
         options={{ title: 'Carrinho', tabBarBadge: count > 0 ? count : undefined, tabBarIcon: icon('cart-outline') }}
       />
+      <Tabs.Screen name="conta" options={{ title: 'Conta', tabBarIcon: icon('person-circle-outline') }} />
     </Tabs>
   );
 }

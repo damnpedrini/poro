@@ -17,8 +17,15 @@ import { AuthProvider, useAuth } from '@/store/auth';
 
 SplashScreen.preventAutoHideAsync();
 
-function Routes() {
-  const { session } = useAuth();
+function Routes({ fontsReady }: { fontsReady: boolean }) {
+  const { session, loading } = useAuth();
+  const ready = fontsReady && !loading;
+
+  useEffect(() => {
+    if (ready) SplashScreen.hideAsync();
+  }, [ready]);
+
+  if (!ready) return null;
 
   return (
     <Stack
@@ -49,17 +56,11 @@ export default function RootLayout() {
     Poppins_800ExtraBold,
   });
 
-  useEffect(() => {
-    if (loaded || error) SplashScreen.hideAsync();
-  }, [loaded, error]);
-
-  if (!loaded && !error) return null;
-
   return (
     <SafeAreaProvider>
       <AuthProvider>
         <StatusBar style="dark" />
-        <Routes />
+        <Routes fontsReady={loaded || !!error} />
       </AuthProvider>
     </SafeAreaProvider>
   );

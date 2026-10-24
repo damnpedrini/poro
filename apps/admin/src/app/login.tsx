@@ -1,25 +1,38 @@
+import { AuthError, isValidEmail } from '@poro/core';
 import { Button, Card, colors, Field, fonts, Logo, Screen } from '@poro/ui';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { SHOW_DEMO_LOGIN } from '@/config';
+import { DEMO_ACCOUNT } from '@/data';
 import { useAuth } from '@/store/auth';
 
 export default function Login() {
   const { signIn } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const submit = async () => {
+  const emailError = submitted && !isValidEmail(email) ? 'Informe um e-mail válido' : '';
+  const passwordError = submitted && !password ? 'Informe sua senha' : '';
+
+  const attempt = async (e: string, p: string) => {
     setBusy(true);
     setError('');
     try {
-      await signIn(email, password);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Não foi possível entrar');
+      await signIn(e, p);
+    } catch (err) {
+      setError(err instanceof AuthError ? err.message : 'Não foi possível entrar. Tente novamente.');
       setBusy(false);
     }
+  };
+
+  const submit = () => {
+    setSubmitted(true);
+    if (!isValidEmail(email) || !password) return;
+    attempt(email, password);
   };
 
   return (
@@ -35,6 +48,7 @@ export default function Login() {
           label="E-mail"
           value={email}
           onChangeText={setEmail}
+          error={emailError}
           placeholder="voce@loja.com"
           keyboardType="email-address"
           autoCapitalize="none"
@@ -45,7 +59,8 @@ export default function Login() {
           label="Senha"
           value={password}
           onChangeText={setPassword}
-          placeholder="••••••"
+          error={passwordError}
+          placeholder="Sua senha"
           secureTextEntry
           autoComplete="password"
           textContentType="password"
@@ -54,6 +69,21 @@ export default function Login() {
         {error ? <Text style={styles.error}>{error}</Text> : null}
         <Button title={busy ? 'Entrando…' : 'Entrar'} disabled={busy} onPress={submit} />
       </Card>
+
+      {SHOW_DEMO_LOGIN && (
+        <View style={styles.demo}>
+          <Button
+            variant="ghost"
+            icon="flash-outline"
+            title="Entrar com conta demo"
+            disabled={busy}
+            onPress={() => attempt(DEMO_ACCOUNT.email, DEMO_ACCOUNT.password)}
+          />
+          <Text style={styles.demoHint}>
+            {DEMO_ACCOUNT.email} / {DEMO_ACCOUNT.password}
+          </Text>
+        </View>
+      )}
     </Screen>
   );
 }
@@ -63,4 +93,6 @@ const styles = StyleSheet.create({
   logoText: { fontFamily: fonts.extrabold, fontSize: 24, color: colors.green },
   sub: { fontFamily: fonts.regular, fontSize: 14, color: colors.textMuted, marginBottom: 24 },
   error: { fontFamily: fonts.regular, fontSize: 13, color: colors.danger, marginBottom: 12 },
+  demo: { marginTop: 8, gap: 8 },
+  demoHint: { fontFamily: fonts.regular, fontSize: 12, color: colors.textMuted, textAlign: 'center' },
 });

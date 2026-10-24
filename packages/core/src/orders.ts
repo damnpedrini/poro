@@ -60,8 +60,3 @@ export interface CatalogRepository {
   list(): Promise<CatalogItem[]>;
   update(id: string, patch: Partial<Pick<CatalogItem, 'pricePerUnit' | 'active'>>): Promise<CatalogItem>;
 }
-
-export interface AuthRepository {
-  signIn(email: string, password: string): Promise<{ email: string; storeName: string }>;
-  signOut(): Promise<void>;
-}
