@@ -1,0 +1,14 @@
+{
+  "name": "poro",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "customer": "npm --workspace @poro/customer run",
+    "admin": "npm --workspace @poro/admin run",
+    "typecheck": "npm --workspaces --if-present exec -- tsc --noEmit",
+    "lint": "npm --workspaces --if-present run lint"
+  }
+}
