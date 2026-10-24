@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Button, Card, colors, fonts, radius, Screen, type IconName } from '@poro/ui';
+import { Button, Card, colors, fonts, Logo, radius, Screen, type IconName } from '@poro/ui';
 
 const FEATURES: { icon: IconName; title: string; text: string }[] = [
   { icon: 'flash-outline', title: 'Rápido', text: 'Monte sua compra em segundos' },
@@ -15,9 +15,7 @@ export default function Home() {
   return (
     <Screen>
       <View style={styles.logoRow}>
-        <View style={styles.logoIcon}>
-          <Ionicons name="basket" size={20} color={colors.white} />
-        </View>
+        <Logo size={44} />
         <Text style={styles.logoText}>Poró</Text>
       </View>
 
@@ -47,7 +45,6 @@ export default function Home() {
 
 const styles = StyleSheet.create({
   logoRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 20 },
-  logoIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.green, alignItems: 'center', justifyContent: 'center' },
   logoText: { fontFamily: fonts.extrabold, fontSize: 24, color: colors.green },
   hero: { backgroundColor: colors.green, borderRadius: radius.lg, padding: 28, marginBottom: 24 },
   heroTitle: { fontFamily: fonts.extrabold, fontSize: 28, lineHeight: 34, color: colors.white, textAlign: 'center', marginBottom: 8 },

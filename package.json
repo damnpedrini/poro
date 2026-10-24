@@ -8,7 +8,11 @@
   "scripts": {
     "customer": "npm --workspace @poro/customer run",
     "admin": "npm --workspace @poro/admin run",
+    "icons": "node scripts/generate-icons.mjs",
     "typecheck": "npm --workspaces --if-present exec -- tsc --noEmit",
     "lint": "npm --workspaces --if-present run lint"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.5"
   }
 }

@@ -1,5 +1,4 @@
-import { Button, Card, colors, Field, fonts, Screen } from '@poro/ui';
-import { Ionicons } from '@expo/vector-icons';
+import { Button, Card, colors, Field, fonts, Logo, Screen } from '@poro/ui';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -26,9 +25,7 @@ export default function Login() {
   return (
     <Screen>
       <View style={styles.logoRow}>
-        <View style={styles.logoIcon}>
-          <Ionicons name="basket" size={20} color={colors.white} />
-        </View>
+        <Logo size={48} />
         <Text style={styles.logoText}>Poró Admin</Text>
       </View>
       <Text style={styles.sub}>Acesse o painel da sua loja</Text>
@@ -62,8 +59,7 @@ export default function Login() {
 }
 
 const styles = StyleSheet.create({
-  logoRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 40, marginBottom: 6 },
-  logoIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.green, alignItems: 'center', justifyContent: 'center' },
+  logoRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 40, marginBottom: 6 },
   logoText: { fontFamily: fonts.extrabold, fontSize: 24, color: colors.green },
   sub: { fontFamily: fonts.regular, fontSize: 14, color: colors.textMuted, marginBottom: 24 },
   error: { fontFamily: fonts.regular, fontSize: 13, color: colors.danger, marginBottom: 12 },
