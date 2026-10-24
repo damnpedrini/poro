@@ -1,4 +1,8 @@
 {
+  "framework": null,
+  "installCommand": "npm install",
+  "buildCommand": "cd apps/customer && npx expo export --platform web",
+  "outputDirectory": "apps/customer/dist",
   "cleanUrls": true,
   "trailingSlash": false
 }
