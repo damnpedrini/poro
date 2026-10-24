@@ -50,7 +50,6 @@ export default function Login() {
           value={email}
           onChangeText={setEmail}
           error={emailError}
-          placeholder="voce@email.com"
           keyboardType="email-address"
           autoCapitalize="none"
           autoComplete="email"
@@ -61,7 +60,6 @@ export default function Login() {
           value={password}
           onChangeText={setPassword}
           error={passwordError}
-          placeholder="Sua senha"
           secureTextEntry
           autoComplete="password"
           textContentType="password"

@@ -42,13 +42,12 @@ export default function Cadastro() {
   return (
     <Screen edges={[]}>
       <Card>
-        <Field label="Nome" value={name} onChangeText={setName} error={show('name')} placeholder="Seu nome completo" autoComplete="name" textContentType="name" />
+        <Field label="Nome" value={name} onChangeText={setName} error={show('name')} autoComplete="name" textContentType="name" />
         <Field
           label="E-mail"
           value={email}
           onChangeText={setEmail}
           error={show('email')}
-          placeholder="voce@email.com"
           keyboardType="email-address"
           autoCapitalize="none"
           autoComplete="email"
@@ -59,7 +58,6 @@ export default function Cadastro() {
           value={phone}
           onChangeText={(t) => setPhone(formatPhone(t))}
           error={show('phone')}
-          placeholder="(41) 99999-9999"
           keyboardType="phone-pad"
           autoComplete="tel"
           textContentType="telephoneNumber"
@@ -69,7 +67,6 @@ export default function Cadastro() {
           value={password}
           onChangeText={setPassword}
           error={show('password')}
-          placeholder={`Mínimo de ${MIN_PASSWORD_LENGTH} caracteres`}
           secureTextEntry
           autoComplete="new-password"
           textContentType="newPassword"
@@ -79,7 +76,6 @@ export default function Cadastro() {
           value={confirm}
           onChangeText={setConfirm}
           error={show('confirm')}
-          placeholder="Repita a senha"
           secureTextEntry
           autoComplete="new-password"
           textContentType="newPassword"
