@@ -4,6 +4,8 @@ export type Unit = 'kg' | 'g' | 'un' | 'pct' | 'L' | 'dz';
 
 export type Product = {
   id: string;
+  /** Produtos de categorias diferentes com o mesmo grupo contam uma vez só ao combinar categorias. */
+  group?: string;
   /** Nome de um ícone Ionicons. */
   icon: string;
   name: string;
@@ -30,8 +32,8 @@ export const PRODUCTS: Record<Category, Product[]> = {
     { id: 'carne-bovina', icon: 'flame-outline', name: 'Carne bovina', unit: 'kg', basePerPerson: 0.4, pricePerUnit: 33.29 },
     { id: 'linguica-toscana', icon: 'flame-outline', name: 'Linguiça toscana', unit: 'g', basePerPerson: 100, pricePerUnit: 0.031 },
     { id: 'pao-de-alho', icon: 'restaurant-outline', name: 'Pão de alho', unit: 'un', basePerPerson: 1, pricePerUnit: 3.99 },
-    { id: 'cerveja-lata', icon: 'beer-outline', name: 'Cerveja lata', unit: 'un', basePerPerson: 3, pricePerUnit: 4.99 },
-    { id: 'refrigerante-2l', icon: 'beaker-outline', name: 'Refrigerante 2L', unit: 'un', basePerPerson: 0.33, pricePerUnit: 7.99 },
+    { id: 'cerveja-lata', group: 'cerveja', icon: 'beer-outline', name: 'Cerveja lata', unit: 'un', basePerPerson: 3, pricePerUnit: 4.99 },
+    { id: 'refrigerante-2l', group: 'refrigerante', icon: 'beaker-outline', name: 'Refrigerante 2L', unit: 'un', basePerPerson: 0.33, pricePerUnit: 7.99 },
     { id: 'costelinha-suina', icon: 'flame-outline', name: 'Costelinha suína', unit: 'kg', basePerPerson: 0.2, pricePerUnit: 28.9 },
   ],
   casa: [
@@ -51,9 +53,9 @@ export const PRODUCTS: Record<Category, Product[]> = {
     { id: 'croissant', icon: 'restaurant-outline', name: 'Croissant', unit: 'un', basePerPerson: 1, pricePerUnit: 3.5 },
   ],
   bebidas: [
-    { id: 'cerveja-lata-350', icon: 'beer-outline', name: 'Cerveja lata 350ml', unit: 'un', basePerPerson: 3, pricePerUnit: 3.99 },
+    { id: 'cerveja-lata-350', group: 'cerveja', icon: 'beer-outline', name: 'Cerveja lata 350ml', unit: 'un', basePerPerson: 3, pricePerUnit: 3.99 },
     { id: 'vinho-tinto-750', icon: 'wine-outline', name: 'Vinho tinto 750ml', unit: 'un', basePerPerson: 0.3, pricePerUnit: 32.9 },
-    { id: 'refrigerante-2l-b', icon: 'beaker-outline', name: 'Refrigerante 2L', unit: 'un', basePerPerson: 0.5, pricePerUnit: 7.99 },
+    { id: 'refrigerante-2l-b', group: 'refrigerante', icon: 'beaker-outline', name: 'Refrigerante 2L', unit: 'un', basePerPerson: 0.5, pricePerUnit: 7.99 },
     { id: 'agua-mineral', icon: 'water-outline', name: 'Água mineral', unit: 'un', basePerPerson: 1.5, pricePerUnit: 2.5 },
     { id: 'suco-de-uva', icon: 'beaker-outline', name: 'Suco de uva', unit: 'L', basePerPerson: 0.3, pricePerUnit: 11.9 },
     { id: 'energetico-473', icon: 'flash-outline', name: 'Energético 473ml', unit: 'un', basePerPerson: 0.5, pricePerUnit: 7.99 },

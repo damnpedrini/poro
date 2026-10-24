@@ -9,9 +9,15 @@ export default function Calculadora() {
   const [people, setPeople] = useState(6);
   const [budget, setBudget] = useState('200');
   const [mode, setMode] = useState<Mode>('economico');
-  const [category, setCategory] = useState<Category>('churrasco');
+  const [categories, setCategories] = useState<Category[]>(['churrasco']);
 
   const change = (d: number) => setPeople((p) => Math.max(MIN_PEOPLE, Math.min(MAX_PEOPLE, p + d)));
+
+  // Mantém ao menos uma categoria selecionada.
+  const toggleCategory = (id: Category) =>
+    setCategories((prev) =>
+      prev.includes(id) ? (prev.length > 1 ? prev.filter((c) => c !== id) : prev) : [...prev, id],
+    );
 
   return (
     <Screen>
@@ -39,16 +45,21 @@ export default function Calculadora() {
           ))}
         </View>
 
-        <Label>Tipo de compra</Label>
+        <Label>Tipo de compra (escolha um ou mais)</Label>
         <View style={styles.chips}>
           {CATEGORIES.map((c) => (
-            <Chip key={c.id} label={c.label} active={category === c.id} onPress={() => setCategory(c.id)} />
+            <Chip key={c.id} label={c.label} active={categories.includes(c.id)} onPress={() => toggleCategory(c.id)} />
           ))}
         </View>
 
         <Button
           title="Calcular compra"
-          onPress={() => router.push({ pathname: '/resultado', params: { people: String(people), budget, mode, category } })}
+          onPress={() =>
+            router.push({
+              pathname: '/resultado',
+              params: { people: String(people), budget, mode, category: categories.join(',') },
+            })
+          }
         />
       </Card>
     </Screen>

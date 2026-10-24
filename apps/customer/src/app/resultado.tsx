@@ -4,7 +4,6 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import {
   calculate,
-  CATEGORIES,
   formatBRL,
   formatQty,
   lineTotal,
@@ -12,8 +11,8 @@ import {
   MIN_PEOPLE,
   MODES,
   parseBRL,
-  SUGGESTIONS,
-  type Category,
+  parseCategories,
+  suggestionsFor,
   type Mode,
 } from '@poro/core';
 import { Button, Card, colors, fonts, ProductIcon, radius, Screen } from '@poro/ui';
@@ -25,12 +24,12 @@ export default function Resultado() {
   const { addMany } = useCart();
 
   const people = Math.max(MIN_PEOPLE, Math.min(MAX_PEOPLE, parseInt(params.people ?? '', 10) || 6));
-  const category: Category = CATEGORIES.find((c) => c.id === params.category)?.id ?? 'churrasco';
+  const categories = useMemo(() => parseCategories(params.category), [params.category]);
   const mode: Mode = MODES.find((m) => m.id === params.mode)?.id ?? 'normal';
   const budget = parseBRL(params.budget ?? '') ?? 200;
   const modeLabel = MODES.find((m) => m.id === mode)!.label;
 
-  const items = useMemo(() => calculate(category, mode, people), [category, mode, people]);
+  const items = useMemo(() => calculate(categories, mode, people), [categories, mode, people]);
   const total = items.reduce((sum, i) => sum + lineTotal(i.product, i.qty), 0);
 
   return (
@@ -67,7 +66,7 @@ export default function Resultado() {
 
         <Text style={styles.sugLabel}>Sugestões para você</Text>
         <View style={styles.sugs}>
-          {SUGGESTIONS[category].map((s) => (
+          {suggestionsFor(categories).map((s) => (
             <View key={s} style={styles.sug}>
               <Text style={styles.sugText}>{s}</Text>
             </View>

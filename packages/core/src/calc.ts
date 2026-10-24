@@ -1,17 +1,36 @@
-import { MODES, PRODUCTS, type Category, type Mode, type Product } from './catalog';
+import { CATEGORIES, MODES, PRODUCTS, SUGGESTIONS, type Category, type Mode, type Product } from './catalog';
 
 export type ResultItem = { product: Product; qty: number };
 
 export const MIN_PEOPLE = 1;
 export const MAX_PEOPLE = 20;
 
-export function calculate(category: Category, mode: Mode, people: number): ResultItem[] {
+/** Combina categorias; itens do mesmo grupo (ex.: cerveja) aparecem uma vez, com a maior quantidade. */
+export function calculate(categories: Category[], mode: Mode, people: number): ResultItem[] {
   const multiplier = MODES.find((m) => m.id === mode)?.multiplier ?? 1;
-  return PRODUCTS[category].map((product) => {
-    let qty = Math.ceil(product.basePerPerson * people * multiplier);
-    if (product.unit === 'g') qty = Math.ceil(qty / 100) * 100;
-    return { product, qty };
-  });
+  const merged = new Map<string, ResultItem>();
+
+  for (const category of categories) {
+    for (const product of PRODUCTS[category]) {
+      let qty = Math.ceil(product.basePerPerson * people * multiplier);
+      if (product.unit === 'g') qty = Math.ceil(qty / 100) * 100;
+      const key = product.group ?? product.id;
+      const existing = merged.get(key);
+      if (!existing || qty > existing.qty) merged.set(key, { product, qty });
+    }
+  }
+  return [...merged.values()];
+}
+
+export function suggestionsFor(categories: Category[]): string[] {
+  return [...new Set(categories.flatMap((c) => SUGGESTIONS[c]))];
+}
+
+/** Lê "churrasco,bebidas" (parâmetro de rota); inválido ou vazio vira ["churrasco"]. */
+export function parseCategories(raw: string | undefined): Category[] {
+  const wanted = new Set((raw ?? '').split(','));
+  const valid = CATEGORIES.filter((c) => wanted.has(c.id)).map((c) => c.id);
+  return valid.length ? valid : ['churrasco'];
 }
 
 export function stepFor(product: Product): number {
