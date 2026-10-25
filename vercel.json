@@ -4,5 +4,10 @@
   "buildCommand": "cd apps/customer && npx expo export --platform web",
   "outputDirectory": "apps/customer/dist",
   "cleanUrls": true,
-  "trailingSlash": false
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/produto/:id", "destination": "/produto/[id]" },
+    { "source": "/pedido/:id", "destination": "/pedido/[id]" },
+    { "source": "/legal/:doc", "destination": "/legal/[doc]" }
+  ]
 }

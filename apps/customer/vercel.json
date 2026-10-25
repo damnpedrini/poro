@@ -3,5 +3,10 @@
   "installCommand": "cd ../.. && npm install",
   "buildCommand": "npx expo export --platform web",
   "outputDirectory": "dist",
-  "cleanUrls": true
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/produto/:id", "destination": "/produto/[id]" },
+    { "source": "/pedido/:id", "destination": "/pedido/[id]" },
+    { "source": "/legal/:doc", "destination": "/legal/[doc]" }
+  ]
 }

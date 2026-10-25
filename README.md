@@ -16,7 +16,12 @@ npm run admin -- web        # login mock: qualquer e-mail válido + senha com 6+
 npm run typecheck && npm run lint
 ```
 
-O admin usa dados em memória em `apps/admin/src/data/mock.ts`. Para integrar o banco, implemente `OrdersRepository`, `CatalogRepository` e `AuthRepository` (`packages/core/src/orders.ts`) e troque o export em `apps/admin/src/data/index.ts`.
+Contas demo: cliente `demo@poro.app` / `demo1234`, admin `admin@poro.app` / `admin123`.
+
+Os dados são locais (AsyncStorage/memória) até haver banco:
+- Cliente: `apps/customer/src/data/local-auth.ts` (login/cadastro) e `apps/customer/src/store/data.ts` (endereços, carteira, pedidos, favoritos, listas, notificações). Pedidos avançam de status por tempo (simulação).
+- Admin: `apps/admin/src/data/mock-*.ts`. Troque os repositórios (`packages/core/src/orders.ts`, `auth.ts`, `extras.ts`) pelos do Supabase em `apps/admin/src/data/index.ts` e `apps/customer/src/data/index.ts`.
+- Contatos de suporte e links: `apps/customer/src/config.ts`. Desligar `SHOW_DEMO_LOGIN` (cliente e admin) antes de publicar.
 
 Requer Node 22.13+ ou 24.3+ (React Native 0.88).
 
