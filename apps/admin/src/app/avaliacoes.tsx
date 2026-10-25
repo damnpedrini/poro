@@ -3,20 +3,25 @@ import { Button, Card, colors, EmptyState, Field, fonts, Loading, Screen, StarRa
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { BranchSwitcher } from '@/components/branch-switcher';
 import { reviewsRepo } from '@/data';
 import { useReviews } from '@/hooks/use-data';
 import { ADMIN_MAX_WIDTH } from '@/lib/layout';
+import { useBranch } from '@/store/branch';
 
 export default function Avaliacoes() {
   const { reviews, loading, reload } = useReviews();
-
-  if (loading) return <Screen edges={[]} maxWidth={ADMIN_MAX_WIDTH}><Loading /></Screen>;
+  const { branches, scope } = useBranch();
 
   const avg = reviews.length ? reviews.reduce((s, r) => s + r.stars, 0) / reviews.length : 0;
+  const branchName = (id: string) => branches.find((b) => b.id === id)?.name ?? id;
 
   return (
     <Screen edges={[]} maxWidth={ADMIN_MAX_WIDTH}>
-      {reviews.length === 0 ? (
+      <BranchSwitcher />
+      {loading ? (
+        <Loading />
+      ) : reviews.length === 0 ? (
         <EmptyState icon="star-outline" title="Sem avaliações ainda" text="As avaliações dos clientes aparecem aqui." />
       ) : (
         <>
@@ -28,7 +33,7 @@ export default function Avaliacoes() {
             </View>
           </Card>
           {reviews.map((r) => (
-            <ReviewCard key={r.id} review={r} onReplied={reload} />
+            <ReviewCard key={r.id} review={r} branchLabel={scope === 'todas' ? branchName(r.branchId) : undefined} onReplied={reload} />
           ))}
         </>
       )}
@@ -36,7 +41,7 @@ export default function Avaliacoes() {
   );
 }
 
-function ReviewCard({ review, onReplied }: { review: Review; onReplied: () => void }) {
+function ReviewCard({ review, branchLabel, onReplied }: { review: Review; branchLabel?: string; onReplied: () => void }) {
   const [replying, setReplying] = useState(false);
   const [text, setText] = useState(review.reply ?? '');
 
@@ -55,6 +60,7 @@ function ReviewCard({ review, onReplied }: { review: Review; onReplied: () => vo
           #{review.orderNumber}  ·  {formatDate(review.createdAt)}
         </Text>
       </View>
+      {branchLabel ? <Text style={styles.branch}>{branchLabel}</Text> : null}
       <StarRating value={review.stars} size={16} />
       {review.comment ? <Text style={styles.comment}>{review.comment}</Text> : null}
 
@@ -98,6 +104,7 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
   name: { fontFamily: fonts.bold, fontSize: 14.5, color: colors.text },
   muted: { fontFamily: fonts.regular, fontSize: 12.5, color: colors.textMuted },
+  branch: { fontFamily: fonts.semibold, fontSize: 12, color: colors.greenDark, marginBottom: 4 },
   comment: { fontFamily: fonts.regular, fontSize: 14, color: colors.text, marginTop: 8 },
   reply: { marginTop: 12, backgroundColor: colors.greenLight, borderRadius: 10, padding: 12 },
   replyLabel: { fontFamily: fonts.semibold, fontSize: 12, color: colors.greenDark, marginBottom: 2 },

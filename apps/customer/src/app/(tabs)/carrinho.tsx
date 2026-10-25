@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { formatBRL, formatQty } from '@poro/core';
+import { closedReason, formatBRL, formatQty, isBranchOpen } from '@poro/core';
 import { Button, Card, colors, EmptyState, Field, fonts, Notice, ProductIcon, radius, RoundButton, Screen } from '@poro/ui';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -7,11 +7,11 @@ import { Alert, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'r
 
 import { useToast } from '@/components/toast';
 import { useCart } from '@/store/cart';
-import { useLists, useSelectedStore } from '@/store/data';
+import { useLists, useSelectedBranch } from '@/store/data';
 
 export default function Carrinho() {
   const { lines, total, changeQty, setNote, clear } = useCart();
-  const { store } = useSelectedStore();
+  const { branch } = useSelectedBranch();
   const { save } = useLists();
   const toast = useToast();
   const [noteOpen, setNoteOpen] = useState<string | null>(null);
@@ -37,7 +37,8 @@ export default function Carrinho() {
     toast.show('Lista salva');
   };
 
-  const belowMin = total < store.minOrder;
+  const belowMin = total < branch.minOrder;
+  const closed = !isBranchOpen(branch);
 
   return (
     <Screen>
@@ -61,8 +62,8 @@ export default function Carrinho() {
         <>
           <Pressable accessibilityRole="button" onPress={() => router.push('/lojas')} style={styles.store}>
             <Ionicons name="storefront-outline" size={18} color={colors.greenDark} />
-            <Text style={styles.storeText}>{store.name}</Text>
-            <Text style={styles.storeChange}>Trocar</Text>
+            <Text style={styles.storeText}>{branch.name}</Text>
+            <Text style={styles.storeChange}>Trocar filial</Text>
           </Pressable>
 
           <Card>
@@ -122,13 +123,14 @@ export default function Carrinho() {
             <Text style={styles.totalValue}>{formatBRL(total)}</Text>
           </View>
 
+          {closed ? <Notice kind="error">{branch.name}: {closedReason(branch)}. Você pode escolher outra filial.</Notice> : null}
           {belowMin ? (
             <Notice kind="warning">
-              Pedido mínimo de {store.name}: {formatBRL(store.minOrder)}. Faltam {formatBRL(store.minOrder - total)}.
+              Pedido mínimo de {branch.name}: {formatBRL(branch.minOrder)}. Faltam {formatBRL(branch.minOrder - total)}.
             </Notice>
           ) : null}
 
-          <Button title="Continuar" disabled={belowMin} onPress={() => router.push('/finalizacao')} />
+          <Button title="Continuar" disabled={belowMin || closed} onPress={() => router.push('/finalizacao')} />
         </>
       )}
     </Screen>

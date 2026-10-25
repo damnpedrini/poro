@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { SHOW_DEMO_LOGIN } from '@/config';
-import { DEMO_ACCOUNT } from '@/data';
+import { DEMO_ACCOUNT, DEMO_MANAGER } from '@/data';
+import { ADMIN_MAX_WIDTH } from '@/lib/layout';
 import { useAuth } from '@/store/auth';
 
 export default function Login() {
@@ -36,12 +37,12 @@ export default function Login() {
   };
 
   return (
-    <Screen>
+    <Screen maxWidth={ADMIN_MAX_WIDTH}>
       <View style={styles.logoRow}>
         <Logo size={48} />
         <Text style={styles.logoText}>Poró Admin</Text>
       </View>
-      <Text style={styles.sub}>Acesse o painel da sua loja</Text>
+      <Text style={styles.sub}>Painel de gestão dos pedidos, produtos e filiais</Text>
 
       <Card>
         <Field
@@ -68,29 +69,39 @@ export default function Login() {
         <Button title={busy ? 'Entrando…' : 'Entrar'} disabled={busy} onPress={submit} />
       </Card>
 
-      {SHOW_DEMO_LOGIN && (
+      {SHOW_DEMO_LOGIN ? (
         <View style={styles.demo}>
           <Button
             variant="ghost"
             icon="flash-outline"
-            title="Entrar com conta demo"
+            title="Entrar como dono da rede"
             disabled={busy}
             onPress={() => attempt(DEMO_ACCOUNT.email, DEMO_ACCOUNT.password)}
           />
           <Text style={styles.demoHint}>
             {DEMO_ACCOUNT.email} / {DEMO_ACCOUNT.password}
           </Text>
+          <Button
+            variant="ghost"
+            icon="flash-outline"
+            title="Entrar como gerente de filial"
+            disabled={busy}
+            onPress={() => attempt(DEMO_MANAGER.email, DEMO_MANAGER.password)}
+          />
+          <Text style={styles.demoHint}>
+            {DEMO_MANAGER.email} / {DEMO_MANAGER.password}
+          </Text>
         </View>
-      )}
+      ) : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   logoRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 40, marginBottom: 6 },
-  logoText: { fontFamily: fonts.extrabold, fontSize: 24, color: colors.green },
+  logoText: { fontFamily: fonts.extrabold, fontSize: 28, color: colors.green },
   sub: { fontFamily: fonts.regular, fontSize: 14, color: colors.textMuted, marginBottom: 24 },
   error: { fontFamily: fonts.regular, fontSize: 13, color: colors.danger, marginBottom: 12 },
-  demo: { marginTop: 8, gap: 8 },
-  demoHint: { fontFamily: fonts.regular, fontSize: 12, color: colors.textMuted, textAlign: 'center' },
+  demo: { marginTop: 24, gap: 8 },
+  demoHint: { fontFamily: fonts.regular, fontSize: 12, color: colors.textMuted, textAlign: 'center', marginBottom: 8 },
 });

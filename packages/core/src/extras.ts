@@ -1,3 +1,5 @@
+import type { Branch } from './branches';
+
 export type AppNotification = {
   id: string;
   title: string;
@@ -27,6 +29,7 @@ export type SupportTicket = {
 
 export type Review = {
   id: string;
+  branchId: string;
   orderNumber: number;
   customerName: string;
   stars: number;
@@ -35,41 +38,33 @@ export type Review = {
   reply?: string;
 };
 
-export type StaffRole = 'dono' | 'funcionario';
+export type StaffRole = 'dono' | 'gerente' | 'funcionario';
 
-export type StaffMember = { id: string; name: string; email: string; role: StaffRole };
+export const ROLE_LABEL: Record<StaffRole, string> = { dono: 'Dono da rede', gerente: 'Gerente', funcionario: 'Funcionário' };
+
+/** branchId null = acesso a toda a rede. */
+export type StaffMember = { id: string; name: string; email: string; role: StaffRole; branchId: string | null };
 
 export type DeliveryZone = { id: string; name: string; fee: number };
 
-export type StoreSettings = {
-  name: string;
-  phone: string;
-  address: string;
-  open: boolean;
-  /** Dias da semana abertos, 0 = domingo. */
-  days: number[];
-  opensAt: string; // HH:MM
-  closesAt: string; // HH:MM
-  prepMinutes: number;
-  minOrder: number;
-  zones: DeliveryZone[];
-  soundAlert: boolean;
-};
+/** Configuração de uma filial no admin: a filial em si mais preferências de alerta. */
+export type StoreSettings = Branch & { soundAlert: boolean };
 
 export interface StoreRepository {
-  get(): Promise<StoreSettings>;
-  update(patch: Partial<StoreSettings>): Promise<StoreSettings>;
+  list(): Promise<StoreSettings[]>;
+  get(branchId: string): Promise<StoreSettings>;
+  update(branchId: string, patch: Partial<Omit<StoreSettings, 'id'>>): Promise<StoreSettings>;
   subscribe(onChange: () => void): () => void;
 }
 
 export interface TeamRepository {
   list(): Promise<StaffMember[]>;
-  invite(email: string, name: string): Promise<StaffMember>;
+  invite(input: { email: string; name: string; role: StaffRole; branchId: string | null }): Promise<StaffMember>;
   remove(id: string): Promise<void>;
 }
 
 export interface ReviewsRepository {
-  list(): Promise<Review[]>;
+  list(branchId?: string): Promise<Review[]>;
   reply(id: string, reply: string): Promise<Review>;
 }
 

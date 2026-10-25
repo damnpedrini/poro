@@ -14,6 +14,7 @@ import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AuthProvider, useAuth } from '@/store/auth';
+import { BranchProvider } from '@/store/branch';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -28,6 +29,7 @@ function Routes({ fontsReady }: { fontsReady: boolean }) {
   if (!ready) return null;
 
   return (
+    <BranchProvider>
     <Stack
       screenOptions={{
         headerTintColor: colors.green,
@@ -48,6 +50,7 @@ function Routes({ fontsReady }: { fontsReady: boolean }) {
         <Stack.Screen name="relatorios" options={{ title: 'Relatórios' }} />
       </Stack.Protected>
     </Stack>
+    </BranchProvider>
   );
 }
 

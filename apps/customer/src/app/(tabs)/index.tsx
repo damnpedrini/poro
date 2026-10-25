@@ -12,7 +12,8 @@ import { Badge, Card, colors, fonts, IconButton, Logo, ProductIcon, radius, Scre
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { useAddresses, useNotifications, useOrders, useSelectedStore } from '@/store/data';
+import { useAddresses, useNotifications, useOrders, useSelectedBranch } from '@/store/data';
+import { branchMeta } from '@/lib/branch-meta';
 
 const BANNERS: { icon: IconName; title: string; text: string; href: '/calculadora' | '/carteira' | '/indicar'; tone: string }[] = [
   { icon: 'calculator-outline', title: 'Monte seu churrasco', text: 'Calcule as quantidades em segundos', href: '/calculadora', tone: '#0B3A21' },
@@ -28,8 +29,9 @@ const SHORTCUTS: { icon: IconName; label: string; href: '/calculadora' | '/favor
 ];
 
 export default function Home() {
-  const { store } = useSelectedStore();
+  const { branch } = useSelectedBranch();
   const { defaultAddress } = useAddresses();
+  const meta = branchMeta(branch, defaultAddress?.neighborhood);
   const { unread } = useNotifications();
   const { orders } = useOrders();
   const active = orders.find((o) => isActiveOrder(o.status));
@@ -62,15 +64,16 @@ export default function Home() {
       <Pressable accessibilityRole="button" onPress={() => router.push('/lojas')}>
         <Card style={styles.storeCard}>
           <View style={styles.storeIcon}>
-            <Ionicons name={store.icon as IconName} size={22} color={colors.greenDark} />
+            <Ionicons name={branch.icon as IconName} size={22} color={colors.greenDark} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.storeName}>{store.name}</Text>
+            <Text style={styles.storeName}>{branch.name}</Text>
             <Text style={styles.storeMeta}>
-              {store.etaMin}-{store.etaMax} min  ·  {store.deliveryFee === 0 ? 'Entrega grátis' : `Entrega ${formatBRL(store.deliveryFee)}`}  ·  Mín. {formatBRL(store.minOrder)}
+              {meta.etaText}  ·  {meta.feeText}  ·  Mín. {formatBRL(branch.minOrder)}
             </Text>
+            <Text style={[styles.storeStatus, { color: meta.open ? colors.greenDark : colors.danger }]}>{meta.statusText}</Text>
           </View>
-          <Text style={styles.change}>Trocar</Text>
+          <Text style={styles.change}>Trocar filial</Text>
         </Card>
       </Pressable>
 
@@ -142,6 +145,7 @@ const styles = StyleSheet.create({
   storeIcon: { width: 44, height: 44, borderRadius: 12, backgroundColor: colors.greenLight, alignItems: 'center', justifyContent: 'center' },
   storeName: { fontFamily: fonts.bold, fontSize: 15, color: colors.text },
   storeMeta: { fontFamily: fonts.regular, fontSize: 12, color: colors.textMuted, marginTop: 2 },
+  storeStatus: { fontFamily: fonts.semibold, fontSize: 12, marginTop: 2 },
   change: { fontFamily: fonts.semibold, fontSize: 13, color: colors.greenDark },
   active: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.greenDark, borderRadius: radius.md, padding: 14, marginBottom: 12 },
   activeTitle: { fontFamily: fonts.bold, fontSize: 14, color: colors.white },

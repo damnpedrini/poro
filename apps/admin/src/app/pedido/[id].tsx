@@ -65,6 +65,7 @@ function Details({ order }: { order: Order }) {
           <Text style={styles.muted}>
             {formatDateTime(order.createdAt)}  ·  {timeAgo(order.createdAt)}
           </Text>
+          {order.storeName ? <Text style={styles.branch}>{order.storeName}</Text> : null}
         </View>
         <StatusBadge status={order.status} />
       </View>
@@ -80,7 +81,7 @@ function Details({ order }: { order: Order }) {
         <Text style={styles.valueMuted}>{order.customerPhone}</Text>
         <View style={styles.addressRow}>
           <Ionicons name={pickup ? 'walk-outline' : 'location-outline'} size={16} color={colors.textMuted} />
-          <Text style={[styles.valueMuted, { flex: 1 }]}>{pickup ? 'Retirada na loja' : order.address}</Text>
+          <Text style={[styles.valueMuted, { flex: 1 }]}>{order.address}</Text>
         </View>
         <View style={styles.contactRow}>
           <View style={{ flex: 1 }}>
@@ -188,6 +189,7 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
   number: { fontFamily: fonts.extrabold, fontSize: 22, color: colors.text },
   muted: { fontFamily: fonts.regular, fontSize: 13, color: colors.textMuted },
+  branch: { fontFamily: fonts.semibold, fontSize: 13, color: colors.greenDark, marginTop: 2 },
   value: { fontFamily: fonts.semibold, fontSize: 15, color: colors.text },
   valueMuted: { fontFamily: fonts.regular, fontSize: 14, color: colors.textMuted },
   addressRow: { flexDirection: 'row', gap: 6, marginTop: 8 },

@@ -12,11 +12,17 @@ packages/ui     tema e componentes React Native compartilhados
 ```bash
 npm install                 # na raiz
 npm run customer -- web     # ou ios / android
-npm run admin -- web        # login mock: qualquer e-mail válido + senha com 6+ caracteres
+npm run admin -- web
 npm run typecheck && npm run lint
 ```
 
-Contas demo: cliente `demo@poro.app` / `demo1234`, admin `admin@poro.app` / `admin123`.
+Contas demo: cliente `demo@poro.app` / `demo1234`, dono da rede `admin@poro.app` / `admin123`, gerente da Filial Batel `gerente@poro.app` / `gerente123`.
+
+### Modelo de filiais
+
+Uma rede (tenant) com várias filiais. O catálogo é central; preço, estoque e disponibilidade são por filial. Cada filial tem endereço, horários, taxa por zona de entrega, pedido mínimo e retirada. O cliente escolhe a filial (padrão: a que atende o endereço padrão); fora da área ou com a filial fechada o pedido é bloqueado (retirada continua possível). No admin, o dono alterna entre "Toda a rede" e cada filial e gerencia a equipe; o gerente fica preso à própria filial e não vê a equipe. Código de domínio em `packages/core/src/branches.ts`.
+
+Os mocks do cliente e do admin não compartilham dados (origens e armazenamento distintos); isso só passa a funcionar com o banco.
 
 Os dados são locais (AsyncStorage/memória) até haver banco:
 - Cliente: `apps/customer/src/data/local-auth.ts` (login/cadastro) e `apps/customer/src/store/data.ts` (endereços, carteira, pedidos, favoritos, listas, notificações). Pedidos avançam de status por tempo (simulação).

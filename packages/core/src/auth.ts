@@ -1,3 +1,5 @@
+import type { StaffRole } from './extras';
+
 export type CustomerProfile = {
   id: string;
   name: string;
@@ -21,7 +23,15 @@ export interface CustomerAuthRepository {
   signOut(): Promise<void>;
 }
 
-export type StaffSession = { email: string; storeName: string };
+export type StaffSession = {
+  email: string;
+  name: string;
+  role: StaffRole;
+  /** null = rede inteira. */
+  branchId: string | null;
+  /** Nome da rede exibido no admin. */
+  networkName: string;
+};
 
 export interface StaffAuthRepository {
   restore(): Promise<StaffSession | null>;

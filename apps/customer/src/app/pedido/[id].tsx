@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import {
+  branchEta,
   customerCanCancel,
+  findBranch,
   findProduct,
-  findStore,
   formatBRL,
   formatDateTime,
   formatQty,
@@ -51,7 +52,8 @@ function Details({ order, justPlaced }: { order: Order; justPlaced: boolean }) {
   const { addTransaction } = useWallet();
   const { push } = useNotifications();
   const toast = useToast();
-  const store = findStore(order.storeId);
+  const store = findBranch(order.storeId);
+  const phoneDigits = store.phone.replace(/\D/g, '');
   const [stars, setStars] = useState(0);
   const [comment, setComment] = useState('');
 
@@ -97,7 +99,7 @@ function Details({ order, justPlaced }: { order: Order; justPlaced: boolean }) {
     toast.show('Obrigado pela avaliação');
   };
 
-  const eta = new Date(new Date(order.createdAt).getTime() + store.etaMax * 60_000).toISOString();
+  const eta = new Date(new Date(order.createdAt).getTime() + branchEta(store).max * 60_000).toISOString();
 
   return (
     <Screen edges={[]}>
@@ -147,10 +149,10 @@ function Details({ order, justPlaced }: { order: Order; justPlaced: boolean }) {
         <Text style={styles.muted}>{order.address}</Text>
         <View style={styles.contactRow}>
           <View style={{ flex: 1 }}>
-            <Button variant="ghost" icon="call-outline" title="Ligar" onPress={() => Linking.openURL(`tel:${store.phone}`)} />
+            <Button variant="ghost" icon="call-outline" title="Ligar" onPress={() => Linking.openURL(`tel:${phoneDigits}`)} />
           </View>
           <View style={{ flex: 1 }}>
-            <Button icon="logo-whatsapp" title="WhatsApp" onPress={() => Linking.openURL(`https://wa.me/55${store.phone}`)} />
+            <Button icon="logo-whatsapp" title="WhatsApp" onPress={() => Linking.openURL(`https://wa.me/55${phoneDigits}`)} />
           </View>
         </View>
       </Card>

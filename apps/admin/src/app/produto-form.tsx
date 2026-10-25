@@ -9,34 +9,45 @@ import {
   type Category,
   type Unit,
 } from '@poro/core';
-import { Button, Card, Chip, colors, EmptyState, Field, fonts, Label, Loading, Notice, ProductIcon, Screen } from '@poro/ui';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Button, Card, Chip, colors, EmptyState, Field, fonts, Label, Loading, Notice, ProductIcon, Screen, SectionTitle } from '@poro/ui';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
+import { BranchSwitcher, NeedsBranch } from '@/components/branch-switcher';
 import { catalogRepo } from '@/data';
 import { useCatalog } from '@/hooks/use-data';
 import { confirm } from '@/lib/confirm';
 import { ADMIN_MAX_WIDTH } from '@/lib/layout';
 import { goBack } from '@/lib/nav';
+import { useBranch } from '@/store/branch';
 
 export default function ProdutoForm() {
   const { id } = useLocalSearchParams<{ id?: string }>();
+  const { branch } = useBranch();
   const { items, loading } = useCatalog();
   const editing = id ? items.find((i) => i.id === id) : undefined;
 
+  if (id && !branch) {
+    return (
+      <Screen edges={[]} maxWidth={ADMIN_MAX_WIDTH}>
+        <BranchSwitcher allowAll={false} />
+        <NeedsBranch what="Preço, estoque e disponibilidade" />
+      </Screen>
+    );
+  }
   if (id && loading) return <Screen edges={[]} maxWidth={ADMIN_MAX_WIDTH}><Loading /></Screen>;
   if (id && !editing) {
     return (
       <Screen edges={[]} maxWidth={ADMIN_MAX_WIDTH}>
-        <EmptyState icon="alert-circle-outline" title="Produto não encontrado" action={{ label: 'Voltar', onPress: () => router.back() }} />
+        <EmptyState icon="alert-circle-outline" title="Produto não encontrado" action={{ label: 'Voltar', onPress: () => goBack('/catalogo') }} />
       </Screen>
     );
   }
-  return <Form editing={editing} />;
+  return <Form editing={editing} branchId={branch?.id ?? null} branchName={branch?.name ?? null} />;
 }
 
-function Form({ editing }: { editing?: CatalogItem }) {
+function Form({ editing, branchId, branchName }: { editing?: CatalogItem; branchId: string | null; branchName: string | null }) {
   const [name, setName] = useState(editing?.name ?? '');
   const [category, setCategory] = useState<Category>(editing?.category ?? 'churrasco');
   const [unit, setUnit] = useState<Unit>(editing?.unit ?? 'un');
@@ -77,7 +88,7 @@ function Form({ editing }: { editing?: CatalogItem }) {
       group: editing?.group,
     };
     try {
-      if (editing) await catalogRepo.update(editing.id, data);
+      if (editing && branchId) await catalogRepo.update(branchId, editing.id, data);
       else await catalogRepo.create(data);
       goBack('/catalogo');
     } catch (e) {
@@ -87,7 +98,7 @@ function Form({ editing }: { editing?: CatalogItem }) {
 
   const remove = () => {
     if (!editing) return;
-    confirm('Excluir produto', `Excluir "${editing.name}" do catálogo?`, 'Excluir', async () => {
+    confirm('Excluir produto', `Excluir "${editing.name}" do catálogo de toda a rede?`, 'Excluir', async () => {
       await catalogRepo.remove(editing.id);
       goBack('/catalogo');
     });
@@ -96,6 +107,9 @@ function Form({ editing }: { editing?: CatalogItem }) {
   return (
     <Screen edges={[]} maxWidth={ADMIN_MAX_WIDTH}>
       <Stack.Screen options={{ title: editing ? 'Editar produto' : 'Novo produto' }} />
+
+      <SectionTitle>Produto da rede</SectionTitle>
+      <Notice>Nome, categoria, unidade e ícone valem para todas as filiais.</Notice>
       <Card>
         <Field label="Nome" value={name} onChangeText={setName} error={show('name')} maxLength={50} />
 
@@ -113,25 +127,35 @@ function Form({ editing }: { editing?: CatalogItem }) {
           ))}
         </View>
 
-        <Field label={`Preço por ${priceUnit} (R$)`} value={price} onChangeText={setPrice} error={show('price')} keyboardType="decimal-pad" />
         <Field
-          label="Quantidade por pessoa (calculadora)"
+          label="Quantidade por pessoa (g, ml ou un)"
           value={perPerson}
           onChangeText={setPerPerson}
           error={show('perPerson')}
           keyboardType="decimal-pad"
         />
-        <Field label="Estoque (vazio = sem controle)" value={stock} onChangeText={(t) => setStock(t.replace(/\D/g, ''))} keyboardType="number-pad" />
 
         <Label>Ícone</Label>
         <View style={styles.icons}>
           {PRODUCT_ICONS.map((i) => (
-            <Pressable key={i} accessibilityRole="button" accessibilityLabel={`Ícone ${i}`} accessibilityState={{ selected: icon === i }} onPress={() => setIcon(i)} style={[styles.iconWrap, icon === i && styles.iconActive]}>
+            <Pressable
+              key={i}
+              accessibilityRole="button"
+              accessibilityLabel={`Ícone ${i}`}
+              accessibilityState={{ selected: icon === i }}
+              onPress={() => setIcon(i)}
+              style={[styles.iconWrap, icon === i && styles.iconActive]}>
               <ProductIcon name={i} size={40} />
             </Pressable>
           ))}
         </View>
+      </Card>
 
+      <SectionTitle>{editing && branchName ? `Nesta filial: ${branchName}` : 'Preço e estoque'}</SectionTitle>
+      {!editing ? <Notice>Ao criar, o preço, o estoque e a disponibilidade valem para todas as filiais. Depois cada filial ajusta os seus.</Notice> : null}
+      <Card>
+        <Field label={`Preço por ${priceUnit} (R$)`} value={price} onChangeText={setPrice} error={show('price')} keyboardType="decimal-pad" />
+        <Field label="Estoque (vazio = sem controle)" value={stock} onChangeText={(t) => setStock(t.replace(/\D/g, ''))} keyboardType="number-pad" />
         <View style={styles.activeRow}>
           <Text style={styles.activeLabel}>Disponível para venda</Text>
           <Switch value={active} onValueChange={setActive} trackColor={{ true: colors.green, false: colors.border }} accessibilityLabel="Disponível para venda" />
@@ -141,14 +165,14 @@ function Form({ editing }: { editing?: CatalogItem }) {
         <Button title="Salvar produto" onPress={save} />
       </Card>
 
-      {editing ? <Button variant="danger" title="Excluir produto" onPress={remove} /> : null}
+      {editing ? <Button variant="danger" title="Excluir da rede" onPress={remove} /> : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 },
-  icons: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 },
+  icons: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 4 },
   iconWrap: { padding: 4, borderRadius: 14, borderWidth: 2, borderColor: 'transparent' },
   iconActive: { borderColor: colors.green },
   activeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },

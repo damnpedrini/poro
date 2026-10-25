@@ -1,9 +1,8 @@
-import { ALL_PRODUCTS, nextStatus } from '@poro/core';
+import { ALL_PRODUCTS, BRANCHES, nextStatus } from '@poro/core';
 import type { Order, OrderItem, OrdersRepository, OrderStatus, PaymentMethod } from '@poro/core';
 
 // Pedidos em memória (regenerados a cada abertura); serão substituídos pelo banco.
 
-const STORE_ID = 'store-demo';
 const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
 
 function mulberry32(seed: number) {
@@ -40,7 +39,8 @@ function buildItems(rnd: () => number): OrderItem[] {
   return [...picked.values()];
 }
 
-function makeOrder(number: number, ageMin: number, status: OrderStatus, rnd: () => number): Order {
+function makeOrder(number: number, ageMin: number, status: OrderStatus, rnd: () => number, branchIndex?: number): Order {
+  const branch = BRANCHES[branchIndex ?? Math.floor(rnd() * BRANCHES.length)];
   const customer = CUSTOMERS[Math.floor(rnd() * CUSTOMERS.length)];
   const items = buildItems(rnd);
   const subtotal = Math.round(items.reduce((s, i) => s + i.qty * i.unitPrice, 0) * 100) / 100;
@@ -49,11 +49,12 @@ function makeOrder(number: number, ageMin: number, status: OrderStatus, rnd: () 
   const payment = PAYMENTS[Math.floor(rnd() * PAYMENTS.length)];
   return {
     id: `ord-${number}`,
-    storeId: STORE_ID,
+    storeId: branch.id,
+    storeName: branch.name,
     number,
     customerName: customer.name,
     customerPhone: customer.phone,
-    address: pickup ? 'Retirada na loja' : customer.address,
+    address: pickup ? `Retirada em ${branch.name}` : customer.address,
     fulfillment: pickup ? 'retirada' : 'entrega',
     payment,
     paymentLabel: payment === 'pix' ? 'PIX' : payment === 'cartao' ? 'Cartão' : 'Dinheiro',
@@ -71,18 +72,20 @@ function makeOrder(number: number, ageMin: number, status: OrderStatus, rnd: () 
 
 function seed(): Order[] {
   const rnd = mulberry32(20261024);
-  const recent: [number, OrderStatus][] = [
-    [3, 'novo'],
-    [11, 'novo'],
-    [24, 'preparando'],
-    [41, 'saiu'],
-    [95, 'entregue'],
+  // Pedidos recentes espalhados entre as filiais (índice da filial fixo para a demo).
+  const recent: [number, OrderStatus, number][] = [
+    [3, 'novo', 1],
+    [11, 'novo', 0],
+    [24, 'preparando', 1],
+    [41, 'saiu', 2],
+    [95, 'entregue', 0],
+    [130, 'novo', 2],
   ];
-  const orders = recent.map(([age, status], i) => makeOrder(1042 - i, age, status, rnd));
-  for (let i = 0; i < 48; i++) {
+  const orders = recent.map(([age, status, branch], i) => makeOrder(1042 - i, age, status, rnd, branch));
+  for (let i = 0; i < 60; i++) {
     const age = 180 + Math.floor(rnd() * 30 * 24 * 60 - 180); // até 30 dias atrás
     const status: OrderStatus = rnd() < 0.08 ? 'cancelado' : 'entregue';
-    orders.push(makeOrder(1037 - i, age, status, rnd));
+    orders.push(makeOrder(1036 - i, age, status, rnd));
   }
   return orders;
 }
@@ -92,8 +95,9 @@ const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((l) => l());
 
 export const ordersRepo: OrdersRepository = {
-  async list() {
-    return [...orders].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  async list(branchId) {
+    const scoped = branchId ? orders.filter((o) => o.storeId === branchId) : orders;
+    return [...scoped].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   },
   async get(id) {
     return orders.find((o) => o.id === id) ?? null;
@@ -116,10 +120,11 @@ export const ordersRepo: OrdersRepository = {
   },
 };
 
-/** Demo: cria um pedido novo, como se viesse do app do cliente. */
-export function simulateNewOrder(): Order {
+/** Demo: cria um pedido novo na filial indicada, como se viesse do app do cliente. */
+export function simulateNewOrder(branchId?: string): Order {
   const number = orders.reduce((m, o) => Math.max(m, o.number), 1000) + 1;
-  const order = makeOrder(number, 0, 'novo', mulberry32(number * 7919));
+  const index = Math.max(0, BRANCHES.findIndex((b) => b.id === branchId));
+  const order = makeOrder(number, 0, 'novo', mulberry32(number * 7919), branchId ? index : undefined);
   orders = [order, ...orders];
   notify();
   return order;

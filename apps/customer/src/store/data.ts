@@ -1,7 +1,7 @@
 import {
   cashbackFor,
-  DEFAULT_STORE_ID,
-  findStore,
+  DEFAULT_BRANCH_ID,
+  findBranch,
   newId,
   PAYMENT_LABEL,
   simulatedStatus,
@@ -9,13 +9,13 @@ import {
   type Address,
   type AddressInput,
   type AppNotification,
+  type Branch,
   type Fulfillment,
   type Order,
   type PaymentMethod,
   type SavedCard,
   type SavedList,
   type SavedListLine,
-  type Store,
   type SubstitutionPolicy,
   type SupportTicket,
   type WalletTransaction,
@@ -176,13 +176,13 @@ export function useTickets() {
   return { tickets, ready, add };
 }
 
-export function useSelectedStore() {
-  const [storeId, setStoreId] = useUserData('store', DEFAULT_STORE_ID);
-  return { store: findStore(storeId), setStoreId };
+export function useSelectedBranch() {
+  const [branchId, setBranchId] = useUserData('branch', DEFAULT_BRANCH_ID);
+  return { branch: findBranch(branchId), setBranchId };
 }
 
 export type PlaceOrderInput = {
-  store: Store;
+  branch: Branch;
   lines: CartLine[];
   fulfillment: Fulfillment;
   address: Address | null;
@@ -193,13 +193,14 @@ export type PlaceOrderInput = {
   changeFor: number | null;
   substitution: SubstitutionPolicy;
   notes: string;
+  /** Taxa já calculada para o bairro do endereço (0 na retirada). */
+  deliveryFee: number;
 };
 
-export function priceOrder(subtotal: number, store: Store, fulfillment: Fulfillment, balance: number, useCredits: boolean) {
-  const deliveryFee = fulfillment === 'entrega' ? store.deliveryFee : 0;
+export function priceOrder(subtotal: number, deliveryFee: number, balance: number, useCredits: boolean) {
   const gross = subtotal + deliveryFee;
   const creditsUsed = useCredits ? Math.min(balance, gross) : 0;
-  return { deliveryFee, creditsUsed: Math.round(creditsUsed * 100) / 100, total: Math.round((gross - creditsUsed) * 100) / 100 };
+  return { creditsUsed: Math.round(creditsUsed * 100) / 100, total: Math.round((gross - creditsUsed) * 100) / 100 };
 }
 
 export function usePlaceOrder() {
@@ -211,18 +212,19 @@ export function usePlaceOrder() {
   return useCallback(
     (input: PlaceOrderInput): Order => {
       const subtotal = input.lines.reduce((s, l) => s + l.total, 0);
-      const { deliveryFee, creditsUsed, total } = priceOrder(subtotal, input.store, input.fulfillment, balance, input.useCredits);
+      const { creditsUsed, total } = priceOrder(subtotal, input.deliveryFee, balance, input.useCredits);
+      const deliveryFee = input.deliveryFee;
       const number = nextNumber();
       const order: Order = {
         id: newId('ord'),
-        storeId: input.store.id,
-        storeName: input.store.name,
+        storeId: input.branch.id,
+        storeName: input.branch.name,
         number,
         customerName: user?.name ?? '',
         customerPhone: user?.phone ?? '',
         address:
           input.fulfillment === 'retirada'
-            ? `Retirada em ${input.store.name}`
+            ? `Retirada em ${input.branch.name}`
             : input.address
               ? `${input.address.street}, ${input.address.number} - ${input.address.neighborhood}, ${input.address.city}/${input.address.state}`
               : '',
@@ -253,7 +255,7 @@ export function usePlaceOrder() {
       if (creditsUsed > 0) {
         addTransaction({ kind: 'uso', amount: -creditsUsed, description: `Pedido #${number}`, orderId: order.id });
       }
-      push({ title: `Pedido #${number} enviado`, body: `${input.store.name} recebeu seu pedido.`, href: `/pedido/${order.id}` });
+      push({ title: `Pedido #${number} enviado`, body: `${input.branch.name} recebeu seu pedido.`, href: `/pedido/${order.id}` });
       return order;
     },
     [user, add, nextNumber, balance, addTransaction, push],

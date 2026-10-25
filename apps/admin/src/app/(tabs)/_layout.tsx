@@ -4,8 +4,9 @@ import { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { useEffect, useRef } from 'react';
 
-import { useOrders, useStoreSettings } from '@/hooks/use-data';
+import { useOrders } from '@/hooks/use-data';
 import { playAlert } from '@/lib/alert';
+import { useBranch } from '@/store/branch';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -16,16 +17,18 @@ const icon = (name: IconName) =>
 
 export default function TabsLayout() {
   const { orders, loading } = useOrders();
-  const { settings } = useStoreSettings();
+  const { branches, scope } = useBranch();
   const novos = orders.filter((o) => o.status === 'novo').length;
+  const soundOn = (scope === 'todas' ? branches : branches.filter((b) => b.id === scope)).some((b) => b.soundAlert);
 
-  // Alerta quando chega pedido novo (não dispara na carga inicial).
-  const previous = useRef<number | null>(null);
+  // Alerta quando chega pedido novo (não dispara na carga inicial nem ao trocar de filial).
+  const previous = useRef<{ scope: string; count: number } | null>(null);
   useEffect(() => {
     if (loading) return;
-    if (previous.current !== null && novos > previous.current && settings?.soundAlert) playAlert();
-    previous.current = novos;
-  }, [novos, loading, settings?.soundAlert]);
+    const prev = previous.current;
+    if (prev && prev.scope === scope && novos > prev.count && soundOn) playAlert();
+    previous.current = { scope, count: novos };
+  }, [novos, loading, scope, soundOn]);
 
   return (
     <Tabs
@@ -43,7 +46,7 @@ export default function TabsLayout() {
         options={{ title: 'Pedidos', tabBarBadge: novos > 0 ? novos : undefined, tabBarIcon: icon('list-outline') }}
       />
       <Tabs.Screen name="catalogo" options={{ title: 'Catálogo', tabBarIcon: icon('pricetags-outline') }} />
-      <Tabs.Screen name="loja" options={{ title: 'Loja', tabBarIcon: icon('storefront-outline') }} />
+      <Tabs.Screen name="loja" options={{ title: 'Filial', tabBarIcon: icon('storefront-outline') }} />
       <Tabs.Screen name="conta" options={{ title: 'Conta', tabBarIcon: icon('person-circle-outline') }} />
     </Tabs>
   );

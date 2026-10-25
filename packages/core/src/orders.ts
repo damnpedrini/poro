@@ -111,15 +111,19 @@ export type Unsubscribe = () => void;
 
 /** Contrato de dados do admin: a implementação mock será trocada pela do Supabase. */
 export interface OrdersRepository {
-  list(): Promise<Order[]>;
+  /** Sem branchId, retorna os pedidos de toda a rede. */
+  list(branchId?: string): Promise<Order[]>;
   get(id: string): Promise<Order | null>;
   updateStatus(id: string, status: OrderStatus, cancelReason?: string): Promise<Order>;
   subscribe(onChange: () => void): Unsubscribe;
 }
 
+/** Catálogo central da rede com preço, estoque e disponibilidade por filial. */
 export interface CatalogRepository {
-  list(): Promise<CatalogItem[]>;
+  list(branchId: string): Promise<CatalogItem[]>;
+  /** Cria na rede inteira; preço, estoque e disponibilidade valem para todas as filiais. */
   create(input: Omit<CatalogItem, 'id'>): Promise<CatalogItem>;
-  update(id: string, patch: Partial<Omit<CatalogItem, 'id'>>): Promise<CatalogItem>;
+  /** Campos da rede (nome, categoria...) mudam em todas as filiais; preço, estoque e disponibilidade só na filial. */
+  update(branchId: string, id: string, patch: Partial<Omit<CatalogItem, 'id'>>): Promise<CatalogItem>;
   remove(id: string): Promise<void>;
 }

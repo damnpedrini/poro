@@ -1,9 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import {
   BRAND_LABEL,
+  branchEta,
+  closedReason,
+  deliveryFeeFor,
   formatAddress,
   formatBRL,
   formatTime,
+  isBranchOpen,
   parseMoney,
   SUBSTITUTION_LABEL,
   type Fulfillment,
@@ -16,7 +20,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { useCart } from '@/store/cart';
-import { priceOrder, useAddresses, useCards, usePlaceOrder, useSelectedStore, useWallet } from '@/store/data';
+import { priceOrder, useAddresses, useCards, usePlaceOrder, useSelectedBranch, useWallet } from '@/store/data';
 
 type Slot = { key: string; label: string; iso: string | null };
 
@@ -33,7 +37,7 @@ function buildSlots(etaMin: number, etaMax: number): Slot[] {
 
 export default function Finalizacao() {
   const { lines, total: subtotal, clear } = useCart();
-  const { store } = useSelectedStore();
+  const { branch } = useSelectedBranch();
   const { addresses, defaultAddress } = useAddresses();
   const { cards, defaultCard } = useCards();
   const { balance } = useWallet();
@@ -52,22 +56,31 @@ export default function Finalizacao() {
   const [submitted, setSubmitted] = useState(false);
   const [placed, setPlaced] = useState(false);
 
-  const slots = useMemo(() => buildSlots(store.etaMin, store.etaMax), [store.etaMin, store.etaMax]);
+  const eta = branchEta(branch);
+  const slots = useMemo(() => buildSlots(eta.min, eta.max), [eta.min, eta.max]);
 
   if (lines.length === 0 && !placed) return <Redirect href="/carrinho" />;
 
   const address = addresses.find((a) => a.id === addressId) ?? defaultAddress;
   const card = cards.find((c) => c.id === cardId) ?? defaultCard;
   const slot = slots.find((s) => s.key === slotKey) ?? slots[0];
-  const { deliveryFee, creditsUsed, total } = priceOrder(subtotal, store, fulfillment, balance, useCredits);
+  const zoneFee = fulfillment === 'entrega' && address ? deliveryFeeFor(branch, address.neighborhood) : null;
+  const deliveryFee = fulfillment === 'retirada' ? 0 : (zoneFee ?? 0);
+  const { creditsUsed, total } = priceOrder(subtotal, deliveryFee, balance, useCredits);
 
   const changeValue = changeFor.trim() ? parseMoney(changeFor) : null;
   const errors = {
     address: fulfillment === 'entrega' && !address ? 'Adicione um endereço de entrega' : '',
+    area:
+      fulfillment === 'entrega' && address && zoneFee === null
+        ? `${branch.name} não entrega no bairro ${address.neighborhood}. Escolha outra filial ou retire na loja.`
+        : '',
+    closed: isBranchOpen(branch) ? '' : `${branch.name}: ${closedReason(branch)}.`,
     change: payment === 'dinheiro' && changeFor.trim() && (changeValue === null || changeValue < total) ? 'O troco deve ser maior ou igual ao total' : '',
-    min: subtotal < store.minOrder ? `Pedido mínimo: ${formatBRL(store.minOrder)}` : '',
+    min: subtotal < branch.minOrder ? `Pedido mínimo: ${formatBRL(branch.minOrder)}` : '',
   };
   const hasErrors = Object.values(errors).some(Boolean);
+  const blocked = !!errors.min || !!errors.area || !!errors.closed;
 
   const paymentLabel =
     payment === 'pix'
@@ -82,7 +95,7 @@ export default function Finalizacao() {
     setSubmitted(true);
     if (hasErrors) return;
     const order = place({
-      store,
+      branch,
       lines,
       fulfillment,
       address: fulfillment === 'entrega' ? address : null,
@@ -93,6 +106,7 @@ export default function Finalizacao() {
       changeFor: payment === 'dinheiro' ? changeValue : null,
       substitution,
       notes,
+      deliveryFee,
     });
     setPlaced(true);
     router.replace({ pathname: '/pedido/[id]', params: { id: order.id, novo: '1' } });
@@ -103,7 +117,10 @@ export default function Finalizacao() {
     <Screen edges={[]}>
       <View style={styles.storeRow}>
         <Ionicons name="storefront-outline" size={18} color={colors.greenDark} />
-        <Text style={styles.storeName}>{store.name}</Text>
+        <Text style={styles.storeName}>{branch.name}</Text>
+        <Pressable accessibilityRole="button" onPress={() => router.push('/lojas')} hitSlop={8}>
+          <Text style={styles.linkText}>Trocar filial</Text>
+        </Pressable>
       </View>
 
       <Label>Como receber</Label>
@@ -149,7 +166,7 @@ export default function Finalizacao() {
           </Pressable>
         </>
       ) : (
-        <Notice>Retire seu pedido em {store.name} quando estiver pronto. Sem taxa de entrega.</Notice>
+        <Notice>Retire seu pedido em {branch.name} ({branch.address}) quando estiver pronto. Sem taxa de entrega.</Notice>
       )}
 
       <SectionTitle>Quando</SectionTitle>
@@ -233,9 +250,11 @@ export default function Finalizacao() {
         </View>
       </Card>
 
+      {errors.closed ? <Notice kind="error">{errors.closed}</Notice> : null}
+      {errors.area ? <Notice kind="error">{errors.area}</Notice> : null}
       {errors.min ? <Notice kind="warning">{errors.min}</Notice> : null}
 
-      <Button title="Enviar pedido" disabled={!!errors.min} onPress={submit} />
+      <Button title="Enviar pedido" disabled={blocked} onPress={submit} />
     </Screen>
   );
 }
@@ -251,7 +270,7 @@ function SummaryRow({ label, value, accent }: { label: string; value: string; ac
 
 const styles = StyleSheet.create({
   storeRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 14 },
-  storeName: { fontFamily: fonts.bold, fontSize: 15, color: colors.text },
+  storeName: { flex: 1, fontFamily: fonts.bold, fontSize: 15, color: colors.text },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 },
   addressCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, marginBottom: 8 },
   addressLabel: { fontFamily: fonts.bold, fontSize: 14, color: colors.text },

@@ -3,14 +3,17 @@ import { Card, Chip, colors, fonts, Loading, ProductIcon, Screen, SectionTitle }
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { BranchSwitcher } from '@/components/branch-switcher';
 import { useOrders } from '@/hooks/use-data';
 import { ADMIN_MAX_WIDTH } from '@/lib/layout';
 import { computeStats, PERIOD_LABEL, type Period } from '@/lib/stats';
+import { useBranch } from '@/store/branch';
 
 const PERIODS: Period[] = ['hoje', '7d', '30d'];
 
 export default function Relatorios() {
   const { orders, loading } = useOrders();
+  const { branches, scope } = useBranch();
   const [period, setPeriod] = useState<Period>('7d');
 
   if (loading) return <Screen edges={[]} maxWidth={ADMIN_MAX_WIDTH}><Loading /></Screen>;
@@ -20,6 +23,8 @@ export default function Relatorios() {
 
   return (
     <Screen edges={[]} maxWidth={ADMIN_MAX_WIDTH}>
+      <BranchSwitcher />
+
       <View style={styles.chips}>
         {PERIODS.map((p) => (
           <Chip key={p} label={PERIOD_LABEL[p]} active={period === p} onPress={() => setPeriod(p)} />
@@ -32,6 +37,24 @@ export default function Relatorios() {
         <Stat label="Ticket médio" value={formatBRL(stats.ticket)} />
       </View>
       <Text style={styles.muted}>{stats.canceled} cancelado{stats.canceled === 1 ? '' : 's'} no período (não contam no faturamento).</Text>
+
+      {scope === 'todas' ? (
+        <>
+          <SectionTitle>Por filial</SectionTitle>
+          <Card>
+            {branches.map((b, i) => {
+              const s = computeStats(orders.filter((o) => o.storeId === b.id), period);
+              return (
+                <View key={b.id} style={[styles.row, i > 0 && styles.border]}>
+                  <Text style={styles.rowName}>{b.name}</Text>
+                  <Text style={styles.rowMuted}>{s.count} pedido{s.count === 1 ? '' : 's'}</Text>
+                  <Text style={styles.rowValue}>{formatBRL(s.revenue)}</Text>
+                </View>
+              );
+            })}
+          </Card>
+        </>
+      ) : null}
 
       {stats.days.length > 0 ? (
         <>
@@ -54,7 +77,7 @@ export default function Relatorios() {
         {(Object.keys(stats.byPayment) as PaymentMethod[]).map((m, i) => (
           <View key={m} style={[styles.row, i > 0 && styles.border]}>
             <Text style={styles.rowName}>{PAYMENT_LABEL[m]}</Text>
-            <Text style={styles.rowMuted}>{stats.byPayment[m].count} pedidos</Text>
+            <Text style={styles.rowMuted}>{stats.byPayment[m].count} pedido{stats.byPayment[m].count === 1 ? '' : 's'}</Text>
             <Text style={styles.rowValue}>{formatBRL(stats.byPayment[m].total)}</Text>
           </View>
         ))}

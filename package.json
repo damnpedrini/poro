@@ -9,7 +9,7 @@
     "customer": "npm --workspace @poro/customer run",
     "admin": "npm --workspace @poro/admin run",
     "icons": "node scripts/generate-icons.mjs",
-    "typecheck": "npm --workspaces --if-present exec -- tsc --noEmit",
+    "typecheck": "npm --workspace @poro/customer --workspace @poro/admin exec -- tsc --noEmit",
     "lint": "npm --workspaces --if-present run lint"
   },
   "devDependencies": {
