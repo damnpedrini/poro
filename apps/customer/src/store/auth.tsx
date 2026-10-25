@@ -9,6 +9,8 @@ type AuthContextValue = {
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (input: SignUpInput) => Promise<void>;
   updateProfile: (patch: ProfilePatch) => Promise<void>;
+  changePassword: (current: string, next: string) => Promise<void>;
+  deleteAccount: (password: string) => Promise<void>;
   signOut: () => Promise<void>;
 };
 
@@ -38,14 +40,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(await authRepo.updateProfile(patch));
   }, []);
 
+  const changePassword = useCallback((current: string, next: string) => authRepo.changePassword(current, next), []);
+
+  const deleteAccount = useCallback(async (password: string) => {
+    await authRepo.deleteAccount(password);
+    setUser(null);
+  }, []);
+
   const signOut = useCallback(async () => {
     await authRepo.signOut();
     setUser(null);
   }, []);
 
   const value = useMemo(
-    () => ({ user, loading, signIn, signUp, updateProfile, signOut }),
-    [user, loading, signIn, signUp, updateProfile, signOut],
+    () => ({ user, loading, signIn, signUp, updateProfile, changePassword, deleteAccount, signOut }),
+    [user, loading, signIn, signUp, updateProfile, changePassword, deleteAccount, signOut],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

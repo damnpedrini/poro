@@ -15,13 +15,22 @@ type StoredUser = CustomerProfile & { salt: string; hash: string };
 
 const USERS_KEY = 'poro:users:v1';
 const SESSION_KEY = 'poro:session:v1';
+export const USER_DATA_PREFIX = 'poro:u:';
 
 export const DEMO_ACCOUNT = { email: 'demo@poro.app', password: 'demo1234' } as const;
 
 const hashPassword = (password: string, salt: string) =>
   Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, `${salt}:${password}`);
 
-const toProfile = ({ salt: _salt, hash: _hash, ...profile }: StoredUser): CustomerProfile => profile;
+const toProfile = (u: StoredUser): CustomerProfile => ({
+  id: u.id,
+  name: u.name,
+  email: u.email,
+  phone: u.phone,
+  cpf: u.cpf ?? '',
+});
+
+const saveUsers = (users: StoredUser[]) => AsyncStorage.setItem(USERS_KEY, JSON.stringify(users));
 
 async function loadUsers(): Promise<StoredUser[]> {
   const json = await AsyncStorage.getItem(USERS_KEY);
@@ -34,7 +43,7 @@ async function loadUsers(): Promise<StoredUser[]> {
       name: 'Cliente Demo',
       email: DEMO_ACCOUNT.email,
       phone: '(41) 99999-9999',
-      address: 'Rua das Flores, 120, Batel',
+      cpf: '',
       salt,
       hash: await hashPassword(DEMO_ACCOUNT.password, salt),
     });
@@ -43,7 +52,16 @@ async function loadUsers(): Promise<StoredUser[]> {
   return users;
 }
 
-const saveUsers = (users: StoredUser[]) => AsyncStorage.setItem(USERS_KEY, JSON.stringify(users));
+async function currentUser(users: StoredUser[]): Promise<StoredUser> {
+  const id = await AsyncStorage.getItem(SESSION_KEY);
+  const user = users.find((u) => u.id === id);
+  if (!user) throw new AuthError('Sessão expirada. Entre novamente.');
+  return user;
+}
+
+async function checkPassword(user: StoredUser, password: string) {
+  if ((await hashPassword(password, user.salt)) !== user.hash) throw new AuthError('Senha incorreta');
+}
 
 export const localAuth: CustomerAuthRepository = {
   async restore() {
@@ -78,7 +96,7 @@ export const localAuth: CustomerAuthRepository = {
       name: name.trim(),
       email: normalized,
       phone: phone.trim(),
-      address: '',
+      cpf: '',
       salt,
       hash: await hashPassword(password, salt),
     };
@@ -88,13 +106,34 @@ export const localAuth: CustomerAuthRepository = {
   },
 
   async updateProfile(patch) {
-    const id = await AsyncStorage.getItem(SESSION_KEY);
     const users = await loadUsers();
-    const current = users.find((u) => u.id === id);
-    if (!current) throw new AuthError('Sessão expirada. Entre novamente.');
+    const current = await currentUser(users);
     const updated = { ...current, ...patch };
     await saveUsers(users.map((u) => (u.id === current.id ? updated : u)));
     return toProfile(updated);
+  },
+
+  async changePassword(currentPassword, next) {
+    if (next.length < MIN_PASSWORD_LENGTH) {
+      throw new AuthError(`A nova senha deve ter ao menos ${MIN_PASSWORD_LENGTH} caracteres`);
+    }
+    const users = await loadUsers();
+    const current = await currentUser(users);
+    await checkPassword(current, currentPassword);
+    const salt = Crypto.randomUUID();
+    const updated = { ...current, salt, hash: await hashPassword(next, salt) };
+    await saveUsers(users.map((u) => (u.id === current.id ? updated : u)));
+  },
+
+  async deleteAccount(password) {
+    const users = await loadUsers();
+    const current = await currentUser(users);
+    if (current.id === 'demo-user') throw new AuthError('A conta demo não pode ser excluída');
+    await checkPassword(current, password);
+    await saveUsers(users.filter((u) => u.id !== current.id));
+    const keys = await AsyncStorage.getAllKeys();
+    await AsyncStorage.multiRemove(keys.filter((k) => k.startsWith(`${USER_DATA_PREFIX}${current.id}:`)));
+    await AsyncStorage.removeItem(SESSION_KEY);
   },
 
   async signOut() {

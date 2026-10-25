@@ -2,8 +2,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, fonts } from '@poro/ui';
 import { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
+import { useEffect, useRef } from 'react';
 
-import { useOrders } from '@/hooks/use-orders';
+import { useOrders, useStoreSettings } from '@/hooks/use-data';
+import { playAlert } from '@/lib/alert';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -13,8 +15,17 @@ const icon = (name: IconName) =>
   };
 
 export default function TabsLayout() {
-  const { orders } = useOrders();
+  const { orders, loading } = useOrders();
+  const { settings } = useStoreSettings();
   const novos = orders.filter((o) => o.status === 'novo').length;
+
+  // Alerta quando chega pedido novo (não dispara na carga inicial).
+  const previous = useRef<number | null>(null);
+  useEffect(() => {
+    if (loading) return;
+    if (previous.current !== null && novos > previous.current && settings?.soundAlert) playAlert();
+    previous.current = novos;
+  }, [novos, loading, settings?.soundAlert]);
 
   return (
     <Tabs
@@ -26,11 +37,13 @@ export default function TabsLayout() {
         tabBarStyle: { backgroundColor: colors.white, borderTopColor: colors.border },
         tabBarBadgeStyle: { backgroundColor: colors.danger, color: colors.white, fontFamily: fonts.bold },
       }}>
+      <Tabs.Screen name="index" options={{ title: 'Painel', tabBarIcon: icon('stats-chart-outline') }} />
       <Tabs.Screen
-        name="index"
+        name="pedidos"
         options={{ title: 'Pedidos', tabBarBadge: novos > 0 ? novos : undefined, tabBarIcon: icon('list-outline') }}
       />
       <Tabs.Screen name="catalogo" options={{ title: 'Catálogo', tabBarIcon: icon('pricetags-outline') }} />
+      <Tabs.Screen name="loja" options={{ title: 'Loja', tabBarIcon: icon('storefront-outline') }} />
       <Tabs.Screen name="conta" options={{ title: 'Conta', tabBarIcon: icon('person-circle-outline') }} />
     </Tabs>
   );

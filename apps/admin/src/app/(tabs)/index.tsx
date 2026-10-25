@@ -1,142 +1,118 @@
 import { Ionicons } from '@expo/vector-icons';
-import { formatBRL, STATUS_LABEL, type OrderStatus } from '@poro/core';
-import { Card, colors, fonts, Screen } from '@poro/ui';
+import { formatBRL, isActiveOrder } from '@poro/core';
+import { Card, colors, fonts, ListRow, Loading, ProductIcon, Screen, SectionTitle, StarRating } from '@poro/ui';
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Switch, Text, View } from 'react-native';
 
-import { StatusBadge } from '@/components/status-badge';
-import { useOrders } from '@/hooks/use-orders';
+import { useOrders, useReviews, useStoreSettings } from '@/hooks/use-data';
 import { ADMIN_MAX_WIDTH } from '@/lib/layout';
-import { timeAgo } from '@/lib/status';
-import { useAuth } from '@/store/auth';
+import { computeStats } from '@/lib/stats';
 
-type Filter = OrderStatus | 'todos';
-const FILTERS: Filter[] = ['todos', 'novo', 'preparando', 'saiu', 'entregue', 'cancelado'];
-
-export default function Pedidos() {
-  const { session } = useAuth();
+export default function Painel() {
   const { orders, loading } = useOrders();
-  const [filter, setFilter] = useState<Filter>('todos');
+  const { settings, update } = useStoreSettings();
+  const { reviews } = useReviews();
 
-  const countOf = (f: Filter) => (f === 'todos' ? orders.length : orders.filter((o) => o.status === f).length);
-  const visible = filter === 'todos' ? orders : orders.filter((o) => o.status === filter);
+  if (loading || !settings) return <Screen maxWidth={ADMIN_MAX_WIDTH}><Loading /></Screen>;
 
-  const novos = countOf('novo');
-  const emAndamento = countOf('preparando') + countOf('saiu');
-  const faturado = orders.filter((o) => o.status !== 'cancelado').reduce((s, o) => s + o.total, 0);
+  const stats = computeStats(orders, 'hoje');
+  const novos = orders.filter((o) => o.status === 'novo').length;
+  const andamento = orders.filter((o) => isActiveOrder(o.status) && o.status !== 'novo').length;
+  const avg = reviews.length ? reviews.reduce((s, r) => s + r.stars, 0) / reviews.length : 0;
 
   return (
     <Screen maxWidth={ADMIN_MAX_WIDTH}>
-      <Text style={styles.title}>Pedidos</Text>
-      <Text style={styles.store}>{session?.storeName}</Text>
+      <Text style={styles.title}>Painel</Text>
+      <Text style={styles.store}>{settings.name}</Text>
+
+      <Card style={styles.openCard}>
+        <View style={[styles.dot, { backgroundColor: settings.open ? colors.green : colors.danger }]} />
+        <View style={{ flex: 1 }}>
+          <Text style={styles.openTitle}>{settings.open ? 'Loja aberta' : 'Loja fechada'}</Text>
+          <Text style={styles.openSub}>{settings.open ? `Recebendo pedidos até ${settings.closesAt}` : 'Clientes não conseguem pedir'}</Text>
+        </View>
+        <Switch
+          accessibilityLabel="Loja aberta"
+          value={settings.open}
+          onValueChange={(open) => {
+            update({ open });
+          }}
+          trackColor={{ true: colors.green, false: colors.border }}
+        />
+      </Card>
 
       <View style={styles.stats}>
-        <Stat label="Novos" value={String(novos)} highlight={novos > 0} />
-        <Stat label="Em andamento" value={String(emAndamento)} />
-        <Stat label="Faturado" value={formatBRL(faturado)} />
+        <Stat label="Faturado hoje" value={formatBRL(stats.revenue)} />
+        <Stat label="Pedidos hoje" value={String(stats.count)} />
+        <Stat label="Ticket médio" value={formatBRL(stats.ticket)} />
+      </View>
+      <View style={styles.stats}>
+        <Stat label="Novos" value={String(novos)} danger={novos > 0} onPress={() => router.navigate('/pedidos')} />
+        <Stat label="Em andamento" value={String(andamento)} onPress={() => router.navigate('/pedidos')} />
+        <Stat label="Cancelados hoje" value={String(stats.canceled)} />
       </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll} contentContainerStyle={styles.chips}>
-        {FILTERS.map((f) => (
-          <FilterChip
-            key={f}
-            label={`${f === 'todos' ? 'Todos' : STATUS_LABEL[f]} (${countOf(f)})`}
-            active={filter === f}
-            onPress={() => setFilter(f)}
-          />
-        ))}
-      </ScrollView>
+      <SectionTitle>Mais vendidos hoje</SectionTitle>
+      <Card style={styles.group}>
+        {stats.top.length === 0 ? (
+          <Text style={styles.empty}>Ainda sem vendas hoje.</Text>
+        ) : (
+          stats.top.map((p, i) => (
+            <View key={p.name} style={[styles.topRow, i > 0 && styles.border]}>
+              <ProductIcon name={p.icon} size={36} />
+              <Text style={styles.topName}>{p.name}</Text>
+              <Text style={styles.topValue}>{formatBRL(p.revenue)}</Text>
+            </View>
+          ))
+        )}
+      </Card>
 
-      {!loading && visible.length === 0 && (
-        <View style={styles.empty}>
-          <Ionicons name="receipt-outline" size={40} color={colors.greenMid} />
-          <Text style={styles.emptyText}>Nenhum pedido neste filtro.</Text>
-        </View>
-      )}
-
-      {visible.map((o) => (
-        <Pressable
-          key={o.id}
-          accessibilityRole="button"
-          accessibilityLabel={`Pedido ${o.number} de ${o.customerName}`}
-          onPress={() => router.push({ pathname: '/pedido/[id]', params: { id: o.id } })}
-          style={({ pressed }) => pressed && { opacity: 0.85 }}>
-          <Card style={styles.order}>
-            <View style={styles.top}>
-              <Text style={styles.number}>#{o.number}</Text>
-              <Text style={styles.time}>{timeAgo(o.createdAt)}</Text>
-            </View>
-            <Text style={styles.customer}>{o.customerName}</Text>
-            <View style={styles.addressRow}>
-              <Ionicons name="location-outline" size={14} color={colors.textMuted} />
-              <Text style={styles.address} numberOfLines={1}>
-                {o.address}
-              </Text>
-            </View>
-            <View style={styles.bottom}>
-              <StatusBadge status={o.status} />
-              <View style={styles.meta}>
-                <Ionicons name={o.payment === 'pix' ? 'qr-code-outline' : 'card-outline'} size={15} color={colors.textMuted} />
-                <Text style={styles.metaText}>
-                  {o.items.length} {o.items.length === 1 ? 'item' : 'itens'}
-                </Text>
-              </View>
-              <Text style={styles.total}>{formatBRL(o.total)}</Text>
-            </View>
-          </Card>
-        </Pressable>
-      ))}
+      <SectionTitle>Atalhos</SectionTitle>
+      <Card style={styles.group}>
+        <ListRow first icon="bar-chart-outline" title="Relatórios" subtitle="Faturamento por período" onPress={() => router.push('/relatorios')} />
+        <ListRow
+          icon="star-outline"
+          title="Avaliações"
+          subtitle={reviews.length ? `Média ${avg.toFixed(1).replace('.', ',')} em ${reviews.length} avaliações` : 'Sem avaliações'}
+          right={reviews.length ? <StarRating value={Math.round(avg)} size={16} /> : undefined}
+          onPress={() => router.push('/avaliacoes')}
+        />
+        <ListRow icon="people-outline" title="Equipe" onPress={() => router.push('/equipe')} />
+      </Card>
     </Screen>
   );
 }
 
-function Stat({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
+function Stat({ label, value, danger, onPress }: { label: string; value: string; danger?: boolean; onPress?: () => void }) {
   return (
     <Card style={styles.stat}>
       <Text style={styles.statLabel}>{label}</Text>
-      <Text style={[styles.statValue, highlight && { color: colors.danger }]} numberOfLines={1} adjustsFontSizeToFit>
-        {value}
-      </Text>
+      <View style={styles.statRow}>
+        <Text style={[styles.statValue, danger && { color: colors.danger }]} numberOfLines={1} adjustsFontSizeToFit>
+          {value}
+        </Text>
+        {onPress ? <Ionicons name="chevron-forward" size={14} color={colors.textMuted} onPress={onPress} /> : null}
+      </View>
     </Card>
-  );
-}
-
-function FilterChip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected: active }}
-      onPress={onPress}
-      style={[styles.chip, active && styles.chipActive]}>
-      <Text style={[styles.chipText, active && { color: colors.white }]}>{label}</Text>
-    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   title: { fontFamily: fonts.extrabold, fontSize: 24, color: colors.text },
   store: { fontFamily: fonts.regular, fontSize: 13.5, color: colors.textMuted, marginBottom: 16 },
-  stats: { flexDirection: 'row', gap: 10, marginBottom: 16 },
+  openCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
+  dot: { width: 12, height: 12, borderRadius: 6 },
+  openTitle: { fontFamily: fonts.bold, fontSize: 15, color: colors.text },
+  openSub: { fontFamily: fonts.regular, fontSize: 12.5, color: colors.textMuted },
+  stats: { flexDirection: 'row', gap: 10, marginBottom: 10 },
   stat: { flex: 1, padding: 14, marginBottom: 0 },
-  statLabel: { fontFamily: fonts.medium, fontSize: 11.5, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 4 },
-  statValue: { fontFamily: fonts.extrabold, fontSize: 20, color: colors.greenDark },
-  chipScroll: { marginBottom: 16, flexGrow: 0 },
-  chips: { gap: 8, paddingRight: 4 },
-  chip: { paddingVertical: 7, paddingHorizontal: 14, borderRadius: 20, backgroundColor: colors.white, borderWidth: 1.5, borderColor: colors.border },
-  chipActive: { backgroundColor: colors.green, borderColor: colors.green },
-  chipText: { fontFamily: fonts.semibold, fontSize: 13, color: colors.textMuted },
-  empty: { alignItems: 'center', paddingVertical: 40, gap: 8 },
-  emptyText: { fontFamily: fonts.regular, fontSize: 14, color: colors.textMuted },
-  order: { padding: 16, marginBottom: 12 },
-  top: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 },
-  number: { fontFamily: fonts.bold, fontSize: 15, color: colors.text },
-  time: { fontFamily: fonts.regular, fontSize: 12.5, color: colors.textMuted },
-  customer: { fontFamily: fonts.semibold, fontSize: 15, color: colors.text },
-  addressRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2, marginBottom: 12 },
-  address: { flex: 1, fontFamily: fonts.regular, fontSize: 13, color: colors.textMuted },
-  bottom: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  meta: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 5 },
-  metaText: { fontFamily: fonts.regular, fontSize: 12.5, color: colors.textMuted },
-  total: { fontFamily: fonts.extrabold, fontSize: 16, color: colors.greenDark },
+  statLabel: { fontFamily: fonts.medium, fontSize: 11, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 4 },
+  statRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 4 },
+  statValue: { fontFamily: fonts.extrabold, fontSize: 19, color: colors.greenDark, flexShrink: 1 },
+  group: { paddingVertical: 2, paddingHorizontal: 14, marginBottom: 14 },
+  empty: { fontFamily: fonts.regular, fontSize: 13.5, color: colors.textMuted, paddingVertical: 16, textAlign: 'center' },
+  topRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
+  border: { borderTopWidth: 1, borderTopColor: colors.border },
+  topName: { flex: 1, fontFamily: fonts.semibold, fontSize: 14, color: colors.text },
+  topValue: { fontFamily: fonts.bold, fontSize: 14, color: colors.greenDark },
 });

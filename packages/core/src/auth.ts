@@ -3,18 +3,21 @@ export type CustomerProfile = {
   name: string;
   email: string;
   phone: string;
-  address: string;
+  cpf: string;
 };
 
 export type SignUpInput = { name: string; email: string; phone: string; password: string };
 
-export type ProfilePatch = Partial<Pick<CustomerProfile, 'name' | 'phone' | 'address'>>;
+export type ProfilePatch = Partial<Pick<CustomerProfile, 'name' | 'phone' | 'cpf'>>;
 
 export interface CustomerAuthRepository {
   restore(): Promise<CustomerProfile | null>;
   signIn(email: string, password: string): Promise<CustomerProfile>;
   signUp(input: SignUpInput): Promise<CustomerProfile>;
   updateProfile(patch: ProfilePatch): Promise<CustomerProfile>;
+  changePassword(current: string, next: string): Promise<void>;
+  /** Exige a senha atual; remove a conta e os dados dela. */
+  deleteAccount(password: string): Promise<void>;
   signOut(): Promise<void>;
 }
 

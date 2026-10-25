@@ -1,9 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
+import { isActiveOrder } from '@poro/core';
+import { colors, fonts } from '@poro/ui';
 import { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
 
-import { colors, fonts } from '@poro/ui';
 import { useCart } from '@/store/cart';
+import { useOrders, useOrderSync } from '@/store/data';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -14,6 +16,9 @@ const icon = (name: IconName) =>
 
 export default function TabsLayout() {
   const { count } = useCart();
+  const { orders } = useOrders();
+  useOrderSync();
+  const active = orders.filter((o) => isActiveOrder(o.status)).length;
 
   return (
     <Tabs
@@ -25,8 +30,12 @@ export default function TabsLayout() {
         tabBarStyle: { backgroundColor: colors.white, borderTopColor: colors.border },
         tabBarBadgeStyle: { backgroundColor: colors.green, color: colors.white, fontFamily: fonts.bold },
       }}>
-      <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: icon('home-outline') }} />
-      <Tabs.Screen name="calculadora" options={{ title: 'Calcular', tabBarIcon: icon('calculator-outline') }} />
+      <Tabs.Screen name="index" options={{ title: 'Início', tabBarIcon: icon('home-outline') }} />
+      <Tabs.Screen name="explorar" options={{ title: 'Explorar', tabBarIcon: icon('search-outline') }} />
+      <Tabs.Screen
+        name="pedidos"
+        options={{ title: 'Pedidos', tabBarBadge: active > 0 ? active : undefined, tabBarIcon: icon('receipt-outline') }}
+      />
       <Tabs.Screen
         name="carrinho"
         options={{ title: 'Carrinho', tabBarBadge: count > 0 ? count : undefined, tabBarIcon: icon('cart-outline') }}

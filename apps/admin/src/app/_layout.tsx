@@ -42,6 +42,10 @@ function Routes({ fontsReady }: { fontsReady: boolean }) {
       <Stack.Protected guard={!!session}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="pedido/[id]" options={{ title: 'Pedido' }} />
+        <Stack.Screen name="produto-form" options={{ title: 'Produto' }} />
+        <Stack.Screen name="equipe" options={{ title: 'Equipe' }} />
+        <Stack.Screen name="avaliacoes" options={{ title: 'Avaliações' }} />
+        <Stack.Screen name="relatorios" options={{ title: 'Relatórios' }} />
       </Stack.Protected>
     </Stack>
   );

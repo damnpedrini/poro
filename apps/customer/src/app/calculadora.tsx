@@ -1,9 +1,8 @@
+import { CATEGORIES, MAX_PEOPLE, MIN_PEOPLE, MODES, type Category, type Mode } from '@poro/core';
+import { Button, Card, Chip, colors, Field, fonts, Label, RoundButton, Screen } from '@poro/ui';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-
-import { CATEGORIES, MAX_PEOPLE, MIN_PEOPLE, MODES, type Category, type Mode } from '@poro/core';
-import { Button, Card, Chip, colors, Field, fonts, Label, RoundButton, Screen } from '@poro/ui';
 
 export default function Calculadora() {
   const [people, setPeople] = useState(6);
@@ -20,8 +19,7 @@ export default function Calculadora() {
     );
 
   return (
-    <Screen>
-      <Text style={styles.title}>Calculadora</Text>
+    <Screen edges={[]}>
       <Card>
         <Label>Número de pessoas</Label>
         <View style={styles.stepper}>
@@ -67,7 +65,6 @@ export default function Calculadora() {
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: fonts.bold, fontSize: 20, color: colors.green, marginBottom: 16 },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 20 },
   people: { fontFamily: fonts.bold, fontSize: 22, minWidth: 32, textAlign: 'center', color: colors.text },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 20 },
