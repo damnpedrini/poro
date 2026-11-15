@@ -3,6 +3,7 @@ import { colors, fonts } from '@poro/ui';
 import { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { useEffect, useRef } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useOrders } from '@/hooks/use-data';
 import { playAlert } from '@/lib/alert';
@@ -16,6 +17,7 @@ const icon = (name: IconName) =>
   };
 
 export default function TabsLayout() {
+  const { bottom } = useSafeAreaInsets();
   const { orders, loading } = useOrders();
   const { branches, scope } = useBranch();
   const novos = orders.filter((o) => o.status === 'novo').length;
@@ -36,8 +38,15 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: colors.green,
         tabBarInactiveTintColor: colors.textMuted,
-        tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 11 },
-        tabBarStyle: { backgroundColor: colors.white, borderTopColor: colors.border },
+        // Poppins tem métricas altas: sem lineHeight e altura explícita o rótulo é cortado.
+        tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 11, lineHeight: 16 },
+        tabBarStyle: {
+          backgroundColor: colors.white,
+          borderTopColor: colors.border,
+          height: 64 + bottom,
+          paddingTop: 6,
+          paddingBottom: 8 + bottom,
+        },
         tabBarBadgeStyle: { backgroundColor: colors.danger, color: colors.white, fontFamily: fonts.bold },
       }}>
       <Tabs.Screen name="index" options={{ title: 'Painel', tabBarIcon: icon('stats-chart-outline') }} />

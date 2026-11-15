@@ -3,6 +3,7 @@ import { isActiveOrder } from '@poro/core';
 import { colors, fonts } from '@poro/ui';
 import { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCart } from '@/store/cart';
 import { useOrders, useOrderSync } from '@/store/data';
@@ -16,6 +17,7 @@ const icon = (name: IconName) =>
 
 export default function TabsLayout() {
   const { count } = useCart();
+  const { bottom } = useSafeAreaInsets();
   const { orders } = useOrders();
   useOrderSync();
   const active = orders.filter((o) => isActiveOrder(o.status)).length;
@@ -26,8 +28,15 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: colors.green,
         tabBarInactiveTintColor: colors.textMuted,
-        tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 11 },
-        tabBarStyle: { backgroundColor: colors.white, borderTopColor: colors.border },
+        // Poppins tem métricas altas: sem lineHeight e altura explícita o rótulo é cortado.
+        tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 11, lineHeight: 16 },
+        tabBarStyle: {
+          backgroundColor: colors.white,
+          borderTopColor: colors.border,
+          height: 64 + bottom,
+          paddingTop: 6,
+          paddingBottom: 8 + bottom,
+        },
         tabBarBadgeStyle: { backgroundColor: colors.green, color: colors.white, fontFamily: fonts.bold },
       }}>
       <Tabs.Screen name="index" options={{ title: 'Início', tabBarIcon: icon('home-outline') }} />
