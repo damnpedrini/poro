@@ -62,9 +62,10 @@ export const PRODUCTS: Record<Category, Product[]> = {
   ],
 };
 
+/** IDs de produtos do catálogo que combinam com cada categoria (só aparecem se ainda não estiverem na lista). */
 export const SUGGESTIONS: Record<Category, string[]> = {
-  churrasco: ['Coração de galinha', 'Farofa pronta', 'Carvão', 'Gelo', 'Sal grosso'],
-  casa: ['Macarrão', 'Molho de tomate', 'Frango', 'Tempero', 'Papel higiênico'],
-  padaria: ['Achocolatado', 'Presunto fatiado', 'Margarina', 'Biscoito'],
-  bebidas: ['Gelo', 'Copo descartável', 'Petiscos', 'Limão'],
+  churrasco: ['agua-mineral', 'vinho-tinto-750', 'queijo-mussarela', 'tomate', 'pao-frances'],
+  casa: ['ovos-duzia', 'pao-frances', 'manteiga-200g', 'agua-mineral'],
+  padaria: ['leite-integral', 'queijo-mussarela', 'suco-de-uva'],
+  bebidas: ['queijo-mussarela', 'linguica-toscana', 'pao-de-alho'],
 };

@@ -7,13 +7,11 @@ export const MAX_PEOPLE = 20;
 
 /** Combina categorias; itens do mesmo grupo (ex.: cerveja) aparecem uma vez, com a maior quantidade. */
 export function calculate(categories: Category[], mode: Mode, people: number): ResultItem[] {
-  const multiplier = MODES.find((m) => m.id === mode)?.multiplier ?? 1;
   const merged = new Map<string, ResultItem>();
 
   for (const category of categories) {
     for (const product of PRODUCTS[category]) {
-      let qty = Math.ceil(product.basePerPerson * people * multiplier);
-      if (product.unit === 'g') qty = Math.ceil(qty / 100) * 100;
+      const qty = qtyFor(product, mode, people);
       const key = product.group ?? product.id;
       const existing = merged.get(key);
       if (!existing || qty > existing.qty) merged.set(key, { product, qty });
@@ -22,8 +20,22 @@ export function calculate(categories: Category[], mode: Mode, people: number): R
   return [...merged.values()];
 }
 
-export function suggestionsFor(categories: Category[]): string[] {
-  return [...new Set(categories.flatMap((c) => SUGGESTIONS[c]))];
+export function qtyFor(product: Product, mode: Mode, people: number): number {
+  const multiplier = MODES.find((m) => m.id === mode)?.multiplier ?? 1;
+  const qty = Math.ceil(product.basePerPerson * people * multiplier);
+  return product.unit === 'g' ? Math.ceil(qty / 100) * 100 : qty;
+}
+
+/** Produtos reais que combinam com as categorias, já com quantidade, excluindo o que já está em `current`. */
+export function suggestionsFor(categories: Category[], mode: Mode, people: number, current: ResultItem[]): ResultItem[] {
+  const taken = new Set(current.flatMap(({ product }) => [product.id, product.group].filter(Boolean)));
+  const result: ResultItem[] = [];
+  for (const id of new Set(categories.flatMap((c) => SUGGESTIONS[c]))) {
+    const product = findProduct(id);
+    if (!product || taken.has(product.id) || (product.group && taken.has(product.group))) continue;
+    result.push({ product, qty: qtyFor(product, mode, people) });
+  }
+  return result;
 }
 
 /** Lê "churrasco,bebidas" (parâmetro de rota); inválido ou vazio vira ["churrasco"]. */
