@@ -21,11 +21,42 @@ export const CATEGORIES: { id: Category; label: string }[] = [
   { id: 'bebidas', label: 'Bebidas' },
 ];
 
-export const MODES: { id: Mode; label: string; multiplier: number }[] = [
-  { id: 'economico', label: 'Econômico', multiplier: 0.8 },
-  { id: 'normal', label: 'Normal', multiplier: 1 },
-  { id: 'premium', label: 'Premium', multiplier: 1.3 },
+/** O modo define a qualidade/marca dos produtos; a quantidade depende só do número de pessoas. */
+export const MODES: { id: Mode; label: string }[] = [
+  { id: 'economico', label: 'Econômico' },
+  { id: 'normal', label: 'Normal' },
+  { id: 'premium', label: 'Premium' },
 ];
+
+export type Variant = { name: string; pricePerUnit: number };
+
+/** Alternativas por qualidade, por id de produto. O modo Normal usa o produto do catálogo; sem variante, usa o mesmo produto. */
+export const VARIANTS: Record<string, Partial<Record<Exclude<Mode, 'normal'>, Variant>>> = {
+  'carne-bovina': { economico: { name: 'Acém / paleta', pricePerUnit: 26.9 }, premium: { name: 'Picanha', pricePerUnit: 79.9 } },
+  'linguica-toscana': { economico: { name: 'Linguiça toscana comum', pricePerUnit: 0.024 }, premium: { name: 'Linguiça artesanal', pricePerUnit: 0.048 } },
+  'pao-de-alho': { economico: { name: 'Pão de alho tradicional', pricePerUnit: 2.99 }, premium: { name: 'Pão de alho gourmet', pricePerUnit: 6.49 } },
+  'cerveja-lata': { economico: { name: 'Cerveja lata econômica', pricePerUnit: 3.79 }, premium: { name: 'Cerveja lata premium', pricePerUnit: 7.9 } },
+  'refrigerante-2l': { economico: { name: 'Refrigerante 2L (2ª marca)', pricePerUnit: 5.49 }, premium: { name: 'Refrigerante 2L (marca líder)', pricePerUnit: 9.99 } },
+  'costelinha-suina': { economico: { name: 'Costelinha suína comum', pricePerUnit: 22.9 }, premium: { name: 'Costela suína premium', pricePerUnit: 39.9 } },
+  'arroz-5kg': { economico: { name: 'Arroz 5kg econômico', pricePerUnit: 19.9 }, premium: { name: 'Arroz 5kg tipo 1 premium', pricePerUnit: 32.9 } },
+  'feijao-1kg': { economico: { name: 'Feijão 1kg econômico', pricePerUnit: 6.9 }, premium: { name: 'Feijão 1kg premium', pricePerUnit: 12.9 } },
+  'oleo-de-soja': { economico: { name: 'Óleo de soja econômico', pricePerUnit: 5.49 }, premium: { name: 'Azeite extra virgem', pricePerUnit: 34.9 } },
+  'queijo-mussarela': { economico: { name: 'Queijo mussarela fatiado', pricePerUnit: 36.9 }, premium: { name: 'Queijo mussarela de búfala', pricePerUnit: 69.9 } },
+  'leite-integral': { economico: { name: 'Leite integral econômico', pricePerUnit: 3.99 }, premium: { name: 'Leite integral orgânico', pricePerUnit: 8.9 } },
+  tomate: { economico: { name: 'Tomate comum', pricePerUnit: 4.9 }, premium: { name: 'Tomate italiano', pricePerUnit: 11.9 } },
+  'pao-frances': { economico: { name: 'Pão francês do dia', pricePerUnit: 10.9 }, premium: { name: 'Pão artesanal', pricePerUnit: 24.9 } },
+  'manteiga-200g': { economico: { name: 'Margarina 500g', pricePerUnit: 7.9 }, premium: { name: 'Manteiga francesa 200g', pricePerUnit: 18.9 } },
+  'cafe-moido-500g': { economico: { name: 'Café moído 500g tradicional', pricePerUnit: 11.9 }, premium: { name: 'Café especial 500g', pricePerUnit: 29.9 } },
+  'ovos-duzia': { economico: { name: 'Ovos brancos (dúzia)', pricePerUnit: 9.9 }, premium: { name: 'Ovos caipira (dúzia)', pricePerUnit: 18.9 } },
+  'bolo-simples': { economico: { name: 'Bolo simples de caixa', pricePerUnit: 18.9 }, premium: { name: 'Bolo confeitado', pricePerUnit: 49.9 } },
+  croissant: { economico: { name: 'Pão doce', pricePerUnit: 2.5 }, premium: { name: 'Croissant folhado', pricePerUnit: 6.9 } },
+  'cerveja-lata-350': { economico: { name: 'Cerveja lata 350ml econômica', pricePerUnit: 3.29 }, premium: { name: 'Cerveja lata 350ml premium', pricePerUnit: 6.9 } },
+  'vinho-tinto-750': { economico: { name: 'Vinho tinto de mesa 750ml', pricePerUnit: 24.9 }, premium: { name: 'Vinho tinto reserva 750ml', pricePerUnit: 79.9 } },
+  'refrigerante-2l-b': { economico: { name: 'Refrigerante 2L (2ª marca)', pricePerUnit: 5.49 }, premium: { name: 'Refrigerante 2L (marca líder)', pricePerUnit: 9.99 } },
+  'agua-mineral': { premium: { name: 'Água mineral premium', pricePerUnit: 4.9 } },
+  'suco-de-uva': { economico: { name: 'Néctar de uva', pricePerUnit: 7.9 }, premium: { name: 'Suco de uva integral', pricePerUnit: 16.9 } },
+  'energetico-473': { economico: { name: 'Energético 473ml econômico', pricePerUnit: 5.99 }, premium: { name: 'Energético 473ml premium', pricePerUnit: 9.99 } },
+};
 
 export const PRODUCTS: Record<Category, Product[]> = {
   churrasco: [

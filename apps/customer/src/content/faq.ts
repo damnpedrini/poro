@@ -1,7 +1,7 @@
 export const FAQ: { q: string; a: string }[] = [
   {
     q: 'Como funciona a calculadora?',
-    a: 'Você informa o número de pessoas, o modo (econômico, normal ou premium) e o tipo de compra. O Poró sugere as quantidades de cada produto e você adiciona tudo ao carrinho com um toque. Dá para combinar mais de um tipo, como churrasco e bebidas.',
+    a: 'Você informa o número de pessoas, a qualidade dos produtos (econômico, normal ou premium) e o tipo de compra. O Poró sugere as quantidades de cada produto e você adiciona tudo ao carrinho com um toque. Dá para combinar mais de um tipo, como churrasco e bebidas.',
   },
   {
     q: 'Como acompanho meu pedido?',

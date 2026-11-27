@@ -24,9 +24,9 @@ const CATEGORY_ICONS: Record<Category, IconName> = {
 };
 
 const MODE_HINTS: Record<Mode, string> = {
-  economico: 'Quantidades enxutas',
-  normal: 'Padrão por pessoa',
-  premium: 'Mais fartura',
+  economico: 'Marcas e cortes simples',
+  normal: 'Qualidade padrão',
+  premium: 'Cortes e marcas top',
 };
 
 export default function Calculadora() {
@@ -55,7 +55,7 @@ export default function Calculadora() {
       <View style={styles.hero}>
         <Ionicons name="calculator-outline" size={28} color={colors.white} />
         <Text style={styles.heroTitle}>Monte sua compra</Text>
-        <Text style={styles.heroText}>Diga quantas pessoas e o que vai rolar. A gente calcula as quantidades.</Text>
+        <Text style={styles.heroText}>Escolha as pessoas, o que vai rolar e a qualidade dos produtos. A gente calcula as quantidades.</Text>
       </View>
 
       <SectionTitle>Quantas pessoas?</SectionTitle>
@@ -97,7 +97,7 @@ export default function Calculadora() {
         })}
       </View>
 
-      <SectionTitle>Modo</SectionTitle>
+      <SectionTitle>Qualidade dos produtos</SectionTitle>
       <View style={styles.modes}>
         {MODES.map((m) => {
           const active = mode === m.id;
@@ -139,8 +139,8 @@ export default function Calculadora() {
       {overBudget ? (
         <Notice kind="warning">
           {mode === 'economico'
-            ? 'A estimativa passa do orçamento. Ajuste o valor ou o número de pessoas.'
-            : 'A estimativa passa do orçamento. Considere o modo Econômico.'}
+            ? 'A estimativa passa do orçamento. Ajuste o valor, o número de pessoas ou a qualidade.'
+            : 'A estimativa passa do orçamento. Considere a qualidade Econômico.'}
         </Notice>
       ) : null}
 

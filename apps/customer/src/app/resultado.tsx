@@ -121,7 +121,7 @@ export default function Resultado() {
         <Notice kind="warning">
           {mode === 'economico'
             ? 'Total acima do orçamento. Diminua as quantidades ou remova alguns itens.'
-            : 'Total acima do orçamento. Diminua as quantidades ou volte e use o modo Econômico.'}
+            : 'Total acima do orçamento. Diminua as quantidades ou volte e escolha a qualidade Econômico.'}
         </Notice>
       ) : null}
 
