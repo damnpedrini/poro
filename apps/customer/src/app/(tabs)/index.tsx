@@ -16,7 +16,7 @@ import { useAddresses, useNotifications, useOrders, useSelectedBranch } from '@/
 import { branchMeta } from '@/lib/branch-meta';
 
 const BANNERS: { icon: IconName; title: string; text: string; href: '/calculadora' | '/carteira' | '/indicar'; tone: string }[] = [
-  { icon: 'calculator-outline', title: 'Monte seu churrasco', text: 'Calcule as quantidades em segundos', href: '/calculadora', tone: '#0B3A21' },
+  { icon: 'calculator-outline', title: 'Monte sua compra', text: 'Quantidades e valores dentro do seu orçamento', href: '/calculadora', tone: '#0B3A21' },
   { icon: 'wallet-outline', title: 'Cashback de 2%', text: 'Em todo pedido entregue', href: '/carteira', tone: '#1F7A45' },
   { icon: 'gift-outline', title: 'Indique e ganhe', text: 'R$ 10 para você e para o amigo', href: '/indicar', tone: '#2E8B57' },
 ];
