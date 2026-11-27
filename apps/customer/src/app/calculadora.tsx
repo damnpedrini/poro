@@ -26,7 +26,7 @@ const CATEGORY_ICONS: Record<Category, IconName> = {
 const MODE_HINTS: Record<Mode, string> = {
   economico: 'Marcas e cortes simples',
   normal: 'Qualidade padrão',
-  premium: 'Cortes e marcas top',
+  premium: 'Cortes e premium',
 };
 
 export default function Calculadora() {
