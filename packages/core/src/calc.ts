@@ -5,19 +5,50 @@ export type ResultItem = { product: Product; qty: number };
 export const MIN_PEOPLE = 1;
 export const MAX_PEOPLE = 20;
 
-/** Combina categorias; itens do mesmo grupo (ex.: cerveja) aparecem uma vez, com a maior quantidade. */
-export function calculate(categories: Category[], mode: Mode, people: number): ResultItem[] {
-  const merged = new Map<string, ResultItem>();
+const LOWER_TIER: Record<Mode, Mode | null> = { premium: 'normal', normal: 'economico', economico: null };
+
+/**
+ * Combina categorias; itens do mesmo grupo (ex.: cerveja) aparecem uma vez, com a maior quantidade.
+ * Com `budget`, rebaixa a qualidade dos itens (maior economia primeiro) até o total caber; a quantidade nunca muda.
+ */
+export function calculate(categories: Category[], mode: Mode, people: number, budget?: number | null): ResultItem[] {
+  const merged = new Map<string, { base: Product; qty: number; tier: Mode }>();
 
   for (const category of categories) {
     for (const product of PRODUCTS[category]) {
       const qty = qtyFor(product, people);
       const key = product.group ?? product.id;
       const existing = merged.get(key);
-      if (!existing || qty > existing.qty) merged.set(key, { product: withQuality(product, mode), qty });
+      if (!existing || qty > existing.qty) merged.set(key, { base: product, qty, tier: mode });
     }
   }
-  return [...merged.values()];
+
+  const entries = [...merged.values()];
+  const cost = (e: { base: Product; qty: number; tier: Mode }, tier: Mode) => lineTotal(withQuality(e.base, tier), e.qty);
+
+  if (budget != null && budget > 0) {
+    let total = entries.reduce((sum, e) => sum + cost(e, e.tier), 0);
+    while (total > budget) {
+      let best: { entry: (typeof entries)[number]; lower: Mode; saving: number } | null = null;
+      for (const entry of entries) {
+        const lower = LOWER_TIER[entry.tier];
+        if (!lower) continue;
+        const saving = cost(entry, entry.tier) - cost(entry, lower);
+        if (saving > 0 && (!best || saving > best.saving)) best = { entry, lower, saving };
+        // sem variante nesse nível (ex.: água): tenta o próximo nível abaixo
+        else if (saving <= 0 && LOWER_TIER[lower]) {
+          const lowest = LOWER_TIER[lower]!;
+          const deeper = cost(entry, entry.tier) - cost(entry, lowest);
+          if (deeper > 0 && (!best || deeper > best.saving)) best = { entry, lower: lowest, saving: deeper };
+        }
+      }
+      if (!best) break;
+      best.entry.tier = best.lower;
+      total -= best.saving;
+    }
+  }
+
+  return entries.map((e) => ({ product: withQuality(e.base, e.tier), qty: e.qty }));
 }
 
 /** Quantidade depende só do número de pessoas; a qualidade (modo) muda o produto e o preço. */

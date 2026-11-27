@@ -46,9 +46,13 @@ export default function Calculadora() {
   const budgetValue = parseBRL(budget);
   const budgetError = budgetValue === null || budgetValue <= 0 ? 'Informe um orçamento válido' : '';
 
-  const items = useMemo(() => calculate(categories, mode, people), [categories, mode, people]);
-  const estimate = items.reduce((sum, i) => sum + lineTotal(i.product, i.qty), 0);
-  const overBudget = !budgetError && estimate > budgetValue!;
+  const limit = budgetError ? null : budgetValue;
+  const items = useMemo(() => calculate(categories, mode, people, limit), [categories, mode, people, limit]);
+  const wanted = useMemo(() => calculate(categories, mode, people), [categories, mode, people]);
+  const total = (list: typeof items) => list.reduce((sum, i) => sum + lineTotal(i.product, i.qty), 0);
+  const estimate = total(items);
+  const overBudget = limit !== null && estimate > limit;
+  const adjusted = limit !== null && !overBudget && total(wanted) > limit;
 
   return (
     <Screen edges={[]}>
@@ -137,11 +141,9 @@ export default function Calculadora() {
       </Card>
 
       {overBudget ? (
-        <Notice kind="warning">
-          {mode === 'economico'
-            ? 'A estimativa passa do orçamento. Ajuste o valor, o número de pessoas ou a qualidade.'
-            : 'A estimativa passa do orçamento. Considere a qualidade Econômico.'}
-        </Notice>
+        <Notice kind="warning">Mesmo com os produtos mais simples, a lista passa do orçamento. Aumente o valor ou reduza o número de pessoas.</Notice>
+      ) : adjusted ? (
+        <Notice kind="info">Alguns produtos foram trocados por uma qualidade mais simples para caber no orçamento.</Notice>
       ) : null}
 
       <Button

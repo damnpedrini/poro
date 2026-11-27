@@ -35,7 +35,7 @@ export default function Resultado() {
   const modeLabel = MODES.find((m) => m.id === mode)!.label;
   const categoryLabels = CATEGORIES.filter((c) => categories.includes(c.id)).map((c) => c.label);
 
-  const original = useMemo(() => calculate(categories, mode, people), [categories, mode, people]);
+  const original = useMemo(() => calculate(categories, mode, people, budget), [categories, mode, people, budget]);
   const [items, setItems] = useState<ResultItem[]>(original);
   const edited = items !== original;
 
